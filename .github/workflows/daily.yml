@@ -7,6 +7,7 @@ on:
 
 permissions:
   contents: write
+  issues: write
 
 concurrency:
   group: daily-collect
@@ -42,6 +43,24 @@ jobs:
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+
+      - name: Board health
+        if: always()
+        run: hiring-radar health --state state
+
+      # One open issue at a time; board_health.csv on the data branch carries the daily detail.
+      - name: Open issue for dead boards
+        if: always() && hashFiles('state/reports/dead_boards.md') != ''
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          title="Dead job boards detected"
+          open=$(gh issue list --state open --search "in:title \"$title\"" --json number --jq 'length')
+          if [ "$open" = "0" ]; then
+            gh issue create --title "$title" --body-file state/reports/dead_boards.md
+          else
+            echo "issue already open; not creating another"
+          fi
 
       # Runs even if Collect exited non-zero (too many failed boards): partial data is still history.
       - name: Commit snapshot

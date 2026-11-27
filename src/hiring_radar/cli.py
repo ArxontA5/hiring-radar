@@ -2,11 +2,13 @@ import argparse
 import os
 import sys
 from datetime import date
+from pathlib import Path
 
 import httpx
 
 from .companies import load_boards
 from .http import redact
+from .reports import append_run_log, write_board_health, write_data_readme
 from .run import collect
 from .store import SnapshotStore, summary_json
 
@@ -36,17 +38,48 @@ def cmd_run(args: argparse.Namespace) -> int:
         run_date=date.fromisoformat(args.date) if args.date else None,
     )
     print(summary_json(stats))
+    append_run_log(args.state, stats)
+    write_data_readme(args.state)
+    _, dead = write_board_health(args.state, dead_after=args.dead_after)
+    stats["dead_boards"] = [f"{d['platform']}:{d['board_token']}" for d in dead]
     failed = stats["boards_error"] + stats["boards_not_found"]
     unhealthy = stats["boards"] and failed / stats["boards"] > args.max_fail_ratio
     _notify(
         f"{'⚠️' if failed else '📡'} Hiring Radar {stats['run_date']}\n"
         f"Boards ok {stats['boards_ok']}/{stats['boards']} | postings {stats['observations']} | "
         f"new descriptions {stats['new_descriptions']}"
-        + (f"\nFailed: {', '.join(stats['failed_boards'][:10])}" if failed else ""),
+        + (f"\nFailed: {', '.join(stats['failed_boards'][:10])}" if failed else "")
+        + (f"\nDead boards: {', '.join(stats['dead_boards'])}" if stats["dead_boards"] else ""),
         silent=not failed,
     )
     # Non-zero exit makes the GitHub Action fail loudly when many boards break at once.
     return 1 if unhealthy else 0
+
+
+def cmd_health(args: argparse.Namespace) -> int:
+    path, dead = write_board_health(args.state, dead_after=args.dead_after)
+    issue_body = Path(args.state) / "reports" / "dead_boards.md"
+    if dead:
+        lines = [
+            f"These boards returned HTTP 404 on their last {args.dead_after}+ runs. The company may have "
+            "moved ATS or renamed its board. Find the new token or remove the entry from "
+            "`data/companies.yaml`.",
+            "",
+            "| company | board | 404 streak | last ok | postings then |",
+            "|---|---|---|---|---|",
+            *(
+                f"| {d['company_slug']} | `{d['platform']}:{d['board_token']}` | {d['consecutive_not_found']} "
+                f"| {d['last_ok_date'] or 'never'} | {d['postings_last_ok']} |"
+                for d in dead
+            ),
+        ]
+        issue_body.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    elif issue_body.exists():
+        issue_body.unlink()
+    print(f"board health written to {path}; dead boards: {len(dead)}")
+    for d in dead:
+        print(f"  DEAD {d['platform']}:{d['board_token']} (404 x{d['consecutive_not_found']})")
+    return 0
 
 
 def main() -> None:
@@ -61,7 +94,13 @@ def main() -> None:
     run.add_argument("--date", help="override run date (YYYY-MM-DD), mainly for backfills/tests")
     run.add_argument("--only", help="comma-separated company slugs to fetch")
     run.add_argument("--max-fail-ratio", type=float, default=0.5)
+    run.add_argument("--dead-after", type=int, default=3, help="consecutive 404 runs before a board is dead")
     run.set_defaults(func=cmd_run)
+
+    health = sub.add_parser("health", help="report board health; writes reports/dead_boards.md if any are dead")
+    health.add_argument("--state", default="state")
+    health.add_argument("--dead-after", type=int, default=3)
+    health.set_defaults(func=cmd_health)
 
     args = parser.parse_args()
     sys.exit(args.func(args))
