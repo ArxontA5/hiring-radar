@@ -1,0 +1,23 @@
+[
+  {
+    "id": "a1b2c3",
+    "text": "SDE-2, Platform",
+    "hostedUrl": "https://jobs.lever.co/acme/a1b2c3",
+    "applyUrl": "https://jobs.lever.co/acme/a1b2c3/apply",
+    "categories": {
+      "commitment": "Full Time Employee",
+      "department": "Engineering",
+      "team": "Platform",
+      "location": "Bangalore, Karnataka",
+      "allLocations": ["Bangalore, Karnataka", "Remote - India"]
+    },
+    "workplaceType": "hybrid",
+    "country": "IN",
+    "createdAt": 1757916149833,
+    "descriptionPlain": "Build the platform.",
+    "lists": [{"text": "Requirements", "content": "<li>Java</li><li>Kafka</li>"}],
+    "additionalPlain": "Equal opportunity employer."
+  },
+  {"id": "", "text": "Broken"},
+  "not-a-dict"
+]

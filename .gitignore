@@ -1,0 +1,11 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+*.egg-info/
+build/
+dist/
+.env
+# local snapshot state (CI keeps it on the `data` branch)
+state/
+*.duckdb

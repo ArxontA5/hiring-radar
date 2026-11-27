@@ -1,0 +1,304 @@
+# Hiring Radar — Design
+
+**Status:** Draft v0.1 · 2026-11-27
+**One-liner:** An open, India-first record of tech hiring over time, built from companies' own public job board APIs. It answers *who is hiring, how fast, for which skills, and where*, week over week.
+
+---
+
+## 1. Why this exists
+
+Existing projects (SimplifyJobs, internship-tracker, open-jobs-data, JobSpy) answer *"what is open right now?"*. None keep a **history** of postings, so none can answer:
+
+- Is company X accelerating, flat, or **freezing**?
+- How long do backend roles at Bangalore startups stay open (a proxy for time-to-fill)?
+- Is Go/Rust/LLM demand in Bengaluru rising quarter over quarter?
+- Which cities are gaining share: Bengaluru vs Hyderabad vs Pune vs remote-India?
+
+**Goals**
+1. Daily snapshots of public job board postings for roughly 300 companies with an India presence.
+2. A posting lifecycle (opened → closed / reopened) derived from snapshot diffs.
+3. Normalized city, role family, seniority and skills.
+4. A public weekly dataset (Parquet + CSV), a static dashboard, and a short weekly "radar" digest.
+
+**Non-goals (v1)**
+- Scraping LinkedIn, Naukri or Indeed (terms-of-service risk). They may come later as an optional extra, kept out of the public dataset.
+- Job-seeker features (apply flows, resume tailoring).
+- Salary benchmarking. Indian postings rarely disclose pay; we capture it only where Ashby exposes it.
+
+---
+
+## 2. Sources (verified 2026-11-27)
+
+All three are public JSON APIs with no authentication.
+
+| Platform | Endpoint | Verified example | Key fields |
+|---|---|---|---|
+| Greenhouse | `GET boards-api.greenhouse.io/v1/boards/{token}/jobs?content=true` | `razorpaysoftwareprivatelimited` → 23 jobs | `id`, `title`, `location.name`, `first_published`, `updated_at`, `absolute_url`, `departments` (with `content=true`), `content` (HTML) |
+| Lever | `GET api.lever.co/v0/postings/{token}?mode=json` | `cred` → 10, `meesho` → 63 | `id`, `text` (title), `categories.{location,allLocations,team,department,commitment}`, `workplaceType`, `createdAt` (epoch ms), `descriptionPlain`, `hostedUrl` |
+| Ashby | `GET api.ashbyhq.com/posting-api/job-board/{board}?includeCompensation=true` | `sarvam` → 35 | `id`, `title`, `location`, `secondaryLocations`, `workplaceType`, `isRemote`, `employmentType`, `department`, `team`, `publishedAt`, `descriptionPlain`, `compensation` |
+
+**Observed quirks that shape the design**
+- **Board names are not guessable** (`razorpaysoftwareprivatelimited`, while `postman` and `zepto` return 404). Company discovery is its own subsystem (§4).
+- **Locations are free text** (`"tamil nadu"`, `"Bangalore, Karnataka"`), so city normalization is required (§6.1).
+- Each platform has its own "first seen" timestamp (`first_published`, `createdAt`, `publishedAt`). Store it, but also record **our own first-observed time**, because reposts reset the platform's timestamp.
+- Lever asks clients to keep to about 1 request/second.
+
+**Later platforms:** SmartRecruiters, Workable, Recruitee, Personio (public feeds), and Workday (much harder; many Indian enterprises use it). Each is one new `fetcher`.
+
+---
+
+## 3. Architecture
+
+```
+            ┌────────────────┐
+ seeds ───► │ 1. Discovery   │  companies.yaml + board validator
+            └───────┬────────┘
+                    ▼
+            ┌────────────────┐   per-host rate limit, retry/backoff,
+            │ 2. Fetch       │   raw JSON archived (gzip) per board/day
+            └───────┬────────┘
+                    ▼
+            ┌────────────────┐   platform → canonical Posting (pydantic)
+            │ 3. Normalize   │
+            └───────┬────────┘
+                    ▼
+            ┌────────────────┐   diff vs previous snapshot → lifecycle events
+            │ 4. Snapshot/Diff│  (the core; see §5)
+            └───────┬────────┘
+                    ▼
+            ┌────────────────┐   city, role family, seniority, skills
+            │ 5. Enrich      │
+            └───────┬────────┘
+                    ▼
+            ┌────────────────┐   DuckDB SQL → weekly aggregates
+            │ 6. Aggregate   │
+            └───────┬────────┘
+                    ▼
+            ┌────────────────┐   Parquet/CSV release · static dashboard ·
+            │ 7. Publish     │   weekly digest (Telegram / blog)
+            └────────────────┘
+```
+
+**Reused from Blr-Watch:** `http.request_with_retry` (backoff, Retry-After, redaction), the pydantic boundary models, run-summary heartbeat to Telegram, and the "never let one source's failure poison the run" pattern.
+
+**Stack:** Python 3.12, httpx, pydantic, **DuckDB** (embedded, fast on Parquet, SQL that reviewers can read), pytest.
+
+**Runtime:** GitHub Actions daily cron (free, public, transparent run history). State lives as Parquet on an orphan `data` branch (see §14).
+
+---
+
+## 4. Company discovery
+
+`data/companies.yaml` is the source of truth and is reviewed through PRs:
+
+```yaml
+- company: Razorpay
+  slug: razorpay
+  hq_country: IN
+  india_presence: true
+  boards:
+    - { platform: greenhouse, token: razorpaysoftwareprivatelimited }
+  tags: [fintech, unicorn]
+```
+
+**Seeding**
+1. `ConorsCode/open-jobs-data` → `companies.json` (MIT).
+2. LastRound AI ATS directory on datahub.io (CC BY 4.0; credit it in the README).
+3. A hand-curated list of Indian startups and global companies with Bangalore engineering centres.
+
+**Validator job (weekly):** confirms each board returns HTTP 200. A board is marked `dead` after 3 consecutive weekly 404s. It also flags `india_presence` automatically if any posting normalizes to an Indian city. Boards with zero India postings for 90 days are dropped from the India-focused aggregates (but kept in the raw data).
+
+**Discovery helper (CLI):** given a company careers URL, follow redirects and embedded iframes to find `boards.greenhouse.io/<token>`, `jobs.lever.co/<token>`, or `jobs.ashbyhq.com/<board>`, then open a PR to add the board.
+
+---
+
+## 5. Snapshot & diff (core logic)
+
+### 5.1 Tables (DuckDB)
+
+```sql
+-- one row per board per run: proves what we did and did not see
+board_runs(run_id, board_id, fetched_at, http_status, n_postings, ok BOOLEAN)
+
+-- canonical posting identity
+postings(posting_key PRIMARY KEY,         -- f"{platform}:{token}:{native_id}"
+         company_slug, platform, native_id,
+         title, url, platform_published_at,
+         first_seen_at, last_seen_at,
+         status,                           -- open | closed
+         closed_at, reopen_count,
+         fingerprint)                      -- for repost detection (§5.4)
+
+-- append-only lifecycle log (drives every metric)
+posting_events(posting_key, event, at, run_id)   -- opened | closed | reopened
+
+-- enrichment (recomputed whenever the rules change; versioned)
+posting_attrs(posting_key, city, country, remote_scope, role_family,
+              seniority, skills LIST, comp_min, comp_max, comp_currency,
+              enrich_version)
+```
+
+### 5.2 Diff algorithm (per board, per run)
+
+```
+seen_now   = set(posting_keys returned this run)
+open_prev  = postings where board = b and status = 'open'
+
+if board_run.ok is False:            # 4xx/5xx/timeout/malformed
+    skip diff for this board         # a failed fetch is NEVER read as "all closed"
+elif n_postings == 0 and prev_open >= 5:
+    mark run suspicious, skip diff   # board emptied in one go: likely an outage or migration
+else:
+    new       = seen_now - known  → event 'opened'
+    returning = seen_now ∩ closed → event 'reopened', reopen_count += 1
+    missing   = open_prev - seen_now
+    for p in missing:
+        p.miss_streak += 1
+        if p.miss_streak >= 2:       # grace period: 2 consecutive clean misses
+            event 'closed' at p.last_seen_at   # close time = last time we saw it
+    for p in seen_now: miss_streak = 0, last_seen_at = now
+```
+
+**Why this matters:** the most common way to produce bad trend data is to treat a fetch failure, or one flaky response, as mass closures. The grace period, the failed-run skip, and the "suspicious empty" guard keep that from happening. Each has a unit test.
+
+### 5.3 Idempotency
+A run is keyed by `run_id` (UTC date + attempt). Re-running a day replaces that run's `board_runs` rows and events, so a retried GitHub Action never double-counts.
+
+### 5.4 Repost detection
+Some companies close and repost the same role to bump it up the listings. `fingerprint = sha1(company_slug | normalized_title | city | seniority)`. An `opened` event whose fingerprint matches a posting closed within the last 30 days is tagged `repost=true`. Reposts are excluded from "new demand" metrics and counted separately (itself an interesting signal).
+
+---
+
+## 6. Enrichment
+
+All rules are data files in `data/rules/` with an `enrich_version`. Changing a rule triggers a backfill, never a silent mix of versions.
+
+### 6.1 Location → city
+- Alias table: `bengaluru|bangalore|blr|bengaluru urban|bangalore, karnataka|whitefield|koramangala|hsr` → `Bengaluru`. Same for Hyderabad, Pune, Chennai, Delhi NCR (Gurugram, Noida, New Delhi), Mumbai, and so on.
+- State-only values (`"tamil nadu"`) → `city=null, state=TN`, counted in state-level rollups only.
+- `remote_scope`: `remote-india` | `remote-global` | `onsite` | `hybrid`, from `workplaceType`/`isRemote` plus title and location text.
+- Multi-location postings (Lever `allLocations`, Ashby `secondaryLocations`) are counted **fractionally**: 1/n per city. This avoids inflating city totals.
+- Unmatched strings are logged to `reports/unmatched_locations.csv`, the to-do list for the alias table.
+
+### 6.2 Role family & seniority (from title)
+- Role families: an **open list** in `data/rules/roles.yaml`. It starts with backend, frontend, fullstack, mobile, data-eng, ML/AI, data-science, devops/SRE/platform, security, QA, embedded, EM, product, design, plus non-tech families (sales, marketing, ops, finance, HR, support). New profiles are added as YAML entries and backfilled (§6 versioning). Anything unmatched is `other`, never dropped.
+- Seniority: intern, junior (SDE-1/Associate), mid (SDE-2), senior (SDE-3/Senior), staff+, manager+.
+- Approach: ordered regex rules first (transparent and testable). An LLM classifier is used only on titles the regex can't resolve, with the result cached by normalized title, so cost scales with **unique titles**, not postings.
+
+### 6.3 Skills
+- A dictionary of about 300 skills with aliases (`k8s→kubernetes`, `golang→go`, `genai|llm|rag→llm`), matched on word boundaries against the title plus the plain-text description.
+- Ambiguous tokens (`go`, `r`, `c`, `rust` in non-tech posts) count only when they appear in a tech-context window or in a "requirements" section.
+- Evaluate it: hand-label 200 postings and report precision and recall in the README. This one table does more for credibility than anything else in the project.
+
+### 6.4 Compensation
+Ashby only, and only when `shouldDisplayCompensationOnJobPostings` is true. Normalize to an annual range in INR, keep the currency, never impute.
+
+---
+
+## 7. Metrics (exact definitions)
+
+| Metric | Definition | Caveat shown on the dashboard |
+|---|---|---|
+| Active postings | Postings with `status=open` at week end | Postings ≠ headcount; one posting can be several hires |
+| New postings | `opened` events in the week, excluding reposts | |
+| Closed postings | `closed` events in the week | A closed posting may be filled, cancelled, or frozen |
+| **Hiring velocity** | (new − closed) / active at the start of the week | Noisy for companies with fewer than 10 postings; hidden below that |
+| **Time open** | Median days from `first_seen_at` to `closed_at`, estimated with **Kaplan–Meier** because still-open postings are right-censored | Proxy for time-to-fill, not the real thing |
+| **Freeze signal** | Active postings down ≥ 50% over 4 weeks AND new postings down ≥ 70% over the same period, for companies with ≥ 10 postings at the start | A heuristic; labelled "signal", never "layoff" |
+| Skill share | Share of new tech postings mentioning skill S, by city and quarter | Depends on dictionary coverage (§6.3) |
+| City share | Fractional posting counts by city (§6.1) | |
+
+Using Kaplan–Meier instead of a naive median is a deliberate portfolio point: a naive median of closed postings is biased toward short-lived roles.
+
+---
+
+## 8. Outputs
+
+1. **Open dataset**, published weekly: `postings.parquet`, `posting_events.parquet`, `posting_attrs.parquet`, `weekly_metrics.parquet`, plus CSV mirrors, a `DATA_DICTIONARY.md`, and the CC BY 4.0 notice. Descriptions are not redistributed (only derived fields), which keeps the dataset small and respects the companies' copyright.
+2. **Static dashboard** on GitHub Pages, built with Evidence.dev or Observable Framework (SQL over Parquet, no server). Pages:
+   - Overview (active postings and velocity, top movers)
+   - Companies (search, per-company timeline)
+   - Skills (trends, by city)
+   - Cities
+   - Freeze watch
+   - Method & data quality
+3. **Weekly radar digest:** an auto-generated markdown post (top accelerating and freezing companies, rising skills) to Telegram and a blog/README section.
+4. **Optional read API** (later): FastAPI over DuckDB, served read-only from the Parquet files.
+
+---
+
+## 9. Operations & data quality
+
+- **Politeness:** 1 request/second per host, sequential per platform; `User-Agent: HiringRadar/0.x (+repo URL)`; one fetch per board per day.
+- **Raw archive:** gzip of every raw response per board per day (makes reprocessing possible when parsers or rules change).
+- **Run summary** (Telegram + `reports/runs.csv`): boards ok, failed and suspicious; postings opened, closed and reopened; unmatched locations; duration.
+- **Guards:** pydantic validation at the boundary (bad records are quarantined, not dropped silently); per-board sanity (§5.2); a global guard that aborts publishing if total active postings move more than 30% day over day without a matching rise in board failures.
+- **Dead-man's switch:** the dashboard footer shows "last successful run", and a GitHub Actions failure opens an issue.
+- **Tests:** diff state machine (opened, missed once, missed twice, reopened, failed board, emptied board), alias tables, seniority rules, Kaplan–Meier against a known fixture, fetchers recorded against stored JSON.
+
+---
+
+## 10. Legal & ethics
+
+- Uses only public job board APIs that companies publish so their jobs can be found. No login, no anti-bot evasion.
+- Recruiter and hiring-manager names that appear in descriptions are never stored in derived data.
+- Seed list credited per its license (open-jobs-data MIT; LastRound CC BY 4.0).
+- Freeze signals are described as hiring-activity changes, never as claims about layoffs or company health.
+- Companies can opt out by opening an issue; they are removed from the public outputs.
+
+---
+
+## 11. Repository layout
+
+```
+hiring-radar/
+├─ data/
+│  ├─ companies.yaml
+│  └─ rules/ {cities.yaml, roles.yaml, seniority.yaml, skills.yaml}
+├─ src/hiring_radar/
+│  ├─ fetchers/ {greenhouse.py, lever.py, ashby.py, base.py}
+│  ├─ models.py          # canonical Posting (pydantic)
+│  ├─ store.py           # DuckDB schema + upserts
+│  ├─ diff.py            # §5 state machine
+│  ├─ enrich/ {location.py, role.py, skills.py, comp.py}
+│  ├─ metrics.py         # §7 SQL + Kaplan–Meier
+│  ├─ publish.py         # parquet/csv release + digest
+│  └─ cli.py             # run | discover | validate-boards | backfill
+├─ dashboard/            # Evidence.dev / Observable project
+├─ tests/
+└─ .github/workflows/ {daily.yml, weekly-publish.yml, validate-boards.yml}
+```
+
+---
+
+## 12. Milestones
+
+| # | Scope | Done when |
+|---|---|---|
+| M1 | Fetchers (GH/Lever/Ashby) + canonical model + DuckDB store + 30 seed companies | Daily run stores snapshots; fetcher tests pass |
+| M2 | Diff engine + lifecycle events + run summary | State-machine tests pass; 7 days of clean events |
+| M3 | Enrichment (city, role, seniority, skills) + 200-posting eval | Precision/recall table in README |
+| M4 | Metrics + Kaplan–Meier + static dashboard + first public dataset release | Dashboard live on Pages |
+| M5 | Discovery CLI, scale to 300+ companies, weekly digest | 4 consecutive weekly releases |
+| M6 (opt.) | SmartRecruiters/Workable fetchers, read API, LLM title classifier | |
+
+The history is the product, so **start the daily cron at M1** even before the diff engine exists. Raw archives let M2–M4 be backfilled from day one.
+
+---
+
+## 13. Decisions (2026-11-27)
+
+1. **Public repo from day one.** The commit and data history is part of the portfolio.
+2. **Dashboard: Evidence.dev** (SQL + markdown over Parquet; quickest path to M4).
+3. **Keep every role, including non-tech.** The role taxonomy is an open, data-driven list (`data/rules/roles.yaml`): adding a job profile is a YAML entry plus a backfill, with no code change. Nothing is dropped at ingest.
+4. **Separate repo** (`hiring-radar`); `http.py` copied from Blr-Watch.
+
+## 14. M1 implementation notes
+
+- **Storage as built:** Parquet files on an orphan `data` branch (not a DuckDB file), queried with DuckDB 2.x:
+  - `observations/<date>.parquet` (~400 KB/day for 33 boards / 5.5k postings, without description text).
+  - `descriptions/<date>.parquet`: content-addressed by SHA-1 and written only on first sighting (5.7 MB on day one, then only new text).
+  - `board_runs/<date>.parquet`.
+  At about 300 boards, expect roughly 4 MB/day of observations; compact them into monthly files once the branch passes about 1 GB.
+- **First live run (2026-11-27):** 33/33 boards ok, 5,553 postings, 49.5 s at 1 request/second per host.
+- **Compensation:** Ashby's `summaryComponents[compensationType=Salary]` is parsed; in practice almost no India postings publish it (1 of 286 on day one).

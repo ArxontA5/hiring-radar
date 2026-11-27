@@ -1,0 +1,18 @@
+{
+  "jobs": [
+    {
+      "id": 7001,
+      "title": "Senior Backend Engineer (Go)",
+      "absolute_url": "https://boards.greenhouse.io/acme/jobs/7001",
+      "location": {"name": "Bengaluru, India"},
+      "offices": [{"name": "Bangalore", "location": "Bengaluru, Karnataka, India"}],
+      "departments": [{"name": "Engineering"}, {"name": "Payments"}],
+      "first_published": "2026-10-08T09:10:53-04:00",
+      "updated_at": "2026-10-09T04:59:36-04:00",
+      "content": "&lt;p&gt;We use &lt;strong&gt;Go&lt;/strong&gt; &amp;amp; Kubernetes.&lt;/p&gt;&lt;ul&gt;&lt;li&gt;5+ years&lt;/li&gt;&lt;/ul&gt;"
+    },
+    {"id": 7002, "title": "", "location": {"name": "Remote"}},
+    {"id": 7003, "title": "Recruiter", "location": null, "absolute_url": "https://boards.greenhouse.io/acme/jobs/7003"}
+  ],
+  "meta": {"total": 3}
+}

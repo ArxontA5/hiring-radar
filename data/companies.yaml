@@ -1,0 +1,43 @@
+# Seed list of public ATS job boards for companies hiring in India.
+# Every board below was verified live on 2026-11-27 with >= 2 India postings.
+# Add companies via PR: one entry per company, one or more boards.
+#   platform: greenhouse | lever | ashby
+#   token:    board token from the careers URL
+#             (boards.greenhouse.io/<token>, jobs.lever.co/<token>, jobs.ashbyhq.com/<token>)
+
+# --- India-headquartered ---
+- { company: Paytm, boards: [{ platform: lever, token: paytm }], tags: [india-hq, fintech] }
+- { company: Meesho, boards: [{ platform: lever, token: meesho }], tags: [india-hq, ecommerce] }
+- { company: Razorpay, boards: [{ platform: greenhouse, token: razorpaysoftwareprivatelimited }], tags: [india-hq, fintech] }
+- { company: CRED, boards: [{ platform: lever, token: cred }], tags: [india-hq, fintech] }
+- { company: Groww, boards: [{ platform: greenhouse, token: groww }], tags: [india-hq, fintech] }
+- { company: Zeta, boards: [{ platform: lever, token: zeta }], tags: [india-hq, fintech] }
+- { company: FamPay, boards: [{ platform: lever, token: fampay }], tags: [india-hq, fintech] }
+- { company: InMobi, boards: [{ platform: greenhouse, token: inmobi }], tags: [india-hq, adtech] }
+- { company: HighRadius, boards: [{ platform: greenhouse, token: highradius }], tags: [india-hq, saas] }
+- { company: Hevo Data, boards: [{ platform: lever, token: hevodata }], tags: [india-hq, data] }
+- { company: MindTickle, boards: [{ platform: lever, token: mindtickle }], tags: [india-hq, saas] }
+- { company: Sarvam AI, boards: [{ platform: ashby, token: sarvam }], tags: [india-hq, ai] }
+- { company: Pocket FM, boards: [{ platform: lever, token: pocketfm }], tags: [india-hq, consumer] }
+- { company: Druva, boards: [{ platform: greenhouse, token: druva }], tags: [india-origin, saas] }
+- { company: Atlan, boards: [{ platform: ashby, token: atlan }], tags: [india-origin, data] }
+- { company: DevRev, boards: [{ platform: greenhouse, token: devrev }], tags: [india-origin, saas] }
+- { company: Composio, boards: [{ platform: ashby, token: composio }], tags: [india-origin, ai] }
+- { company: Ema, boards: [{ platform: ashby, token: ema }], tags: [ai] }
+- { company: Observe.AI, boards: [{ platform: greenhouse, token: observeai }], tags: [ai] }
+
+# --- Global companies with India engineering centres ---
+- { company: Okta, boards: [{ platform: greenhouse, token: okta }], tags: [global, security] }
+- { company: Zscaler, boards: [{ platform: greenhouse, token: zscaler }], tags: [global, security] }
+- { company: MongoDB, boards: [{ platform: greenhouse, token: mongodb }], tags: [global, data] }
+- { company: Databricks, boards: [{ platform: greenhouse, token: databricks }], tags: [global, data] }
+- { company: Rubrik, boards: [{ platform: greenhouse, token: rubrik }], tags: [global, data] }
+- { company: Stripe, boards: [{ platform: greenhouse, token: stripe }], tags: [global, fintech] }
+- { company: GitLab, boards: [{ platform: greenhouse, token: gitlab }], tags: [global, devtools] }
+- { company: Twilio, boards: [{ platform: greenhouse, token: twilio }], tags: [global, devtools] }
+- { company: Elastic, boards: [{ platform: greenhouse, token: elastic }], tags: [global, data] }
+- { company: Airbnb, boards: [{ platform: greenhouse, token: airbnb }], tags: [global, consumer] }
+- { company: Coinbase, boards: [{ platform: greenhouse, token: coinbase }], tags: [global, fintech] }
+- { company: Samsara, boards: [{ platform: greenhouse, token: samsara }], tags: [global, iot] }
+- { company: Figma, boards: [{ platform: greenhouse, token: figma }], tags: [global, design] }
+- { company: Notion, boards: [{ platform: ashby, token: notion }], tags: [global, saas] }
