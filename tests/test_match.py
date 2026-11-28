@@ -86,3 +86,10 @@ def test_feed_only_new_postings_on_known_boards(tmp_path: Path) -> None:
     msgs = digest(ms, date(2026, 11, 28))
     assert len(msgs) == 1 and "Data Engineer — Acme (Bengaluru)" in msgs[0]
     assert "no new matches" in digest([], date(2026, 11, 28))[0]
+
+
+def test_java_spring_postgres_keywords() -> None:
+    m = score(job("Java Developer", description="3+ years experience with Spring Boot, PostgreSQL, JPA"), PROFILE)
+    assert m and "role: backend" in m.reasons[0]
+    assert any("spring boot" in r and "postgresql" in r for r in m.reasons)
+    assert score(job("JavaScript Developer"), PROFILE) is None  # 'java' must not match JavaScript
