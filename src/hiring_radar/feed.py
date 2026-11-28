@@ -53,19 +53,25 @@ def load_jobs(state: str | Path, run_date: date, companies_path: str | Path, inc
         con.execute(f"CREATE VIEW d AS SELECT hash, any_value(text) AS text FROM read_parquet({descs!r}) GROUP BY hash")
         desc_join = "LEFT JOIN d ON d.hash = t.description_hash"
         desc_col = "coalesce(d.text, '')"
+    cols = {r[0] for r in con.execute("DESCRIBE today").fetchall()}
+    company_col = "coalesce(t.company_name, '')" if "company_name" in cols else "''"  # added 2026-11-28
     rows = con.execute(
         f"""
         SELECT t.posting_key, t.company_slug, t.platform, t.board_token, t.title, t.url,
                concat_ws(' | ', t.location_raw, array_to_string(t.locations_all, ' | ')),
                coalesce(t.workplace_type, ''), coalesce(t.employment_type, ''), {desc_col},
-               t.comp_min, t.comp_max, coalesce(t.comp_currency, ''), coalesce(t.comp_interval, '')
+               t.comp_min, t.comp_max, coalesce(t.comp_currency, ''), coalesce(t.comp_interval, ''),
+               {company_col}
         FROM today t {desc_join}
         WHERE true {new_filter}
         """
     ).fetchall()
     return [
         Job(
-            posting_key=r[0], company=names.get(r[1], r[1]), title=r[4], url=r[5], location=r[6],
+            # remote job boards carry many companies: prefer the name published with the posting
+            posting_key=r[0],
+            company=r[14] if r[14] and "aggregator" in tags.get((r[2], r[3].lower()), []) else names.get(r[1], r[1]),
+            title=r[4], url=r[5], location=r[6],
             workplace_type=r[7], employment_type=r[8], description=r[9], comp_min=r[10], comp_max=r[11],
             comp_currency=r[12], comp_interval=r[13], board_tags=tags.get((r[2], r[3].lower()), []),
         )

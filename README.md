@@ -54,6 +54,8 @@ Built on open community work:
 - [Riley-Dorrington/job-board-aggregator](https://github.com/Riley-Dorrington/job-board-aggregator) (MIT): its board lists feed company discovery ([design §4.1](docs/DESIGN.md#41-discovery-pipeline-from-open-board-lists)).
 - [ConorsCode/open-jobs-data](https://github.com/ConorsCode/open-jobs-data) (MIT): its daily snapshots since 2026-08-03 provide the history backfill ([design §5.5](docs/DESIGN.md#55-backfill-from-open-jobs-data-history)). Used to compute metrics only, never republished as raw rows.
 
+- Remote job boards [Himalayas](https://himalayas.app), [Jobicy](https://jobicy.com), [Remote OK](https://remoteok.com) and [Remotive](https://remotive.com): remote jobs open to India, used under their public API terms. Every job links back to its page on the source board.
+
 ## Licenses
 
 - Code: [MIT](LICENSE)

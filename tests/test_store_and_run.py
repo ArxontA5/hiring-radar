@@ -87,4 +87,4 @@ def test_collect_isolates_failing_boards(tmp_path: Path) -> None:
 def test_seed_file_loads_without_duplicates() -> None:
     boards = load_boards(Path(__file__).parents[1] / "data" / "companies.yaml")
     assert len(boards) >= 30
-    assert {b.platform for b in boards} == {"greenhouse", "lever", "ashby"}
+    assert {"greenhouse", "lever", "ashby"} <= {b.platform for b in boards}

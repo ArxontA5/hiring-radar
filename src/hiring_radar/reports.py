@@ -142,6 +142,10 @@ JOIN 'descriptions/*.parquet' d ON d.hash = o.description_hash
 WHERE o.company_slug = 'razorpay' AND o.run_date = (SELECT max(run_date) FROM 'observations/*.parquet');
 ```
 
+## Sources
+
+Remote job boards: jobs from [Himalayas](https://himalayas.app), [Jobicy](https://jobicy.com), [Remote OK](https://remoteok.com) and [Remotive](https://remotive.com), used under their public API terms. Each row's `url` links back to the job on that board, and `company_name` is the hiring company as the board lists it (platforms `himalayas`, `jobicy`, `remoteok`, `remotive`).
+
 ## License
 
 Dataset: CC BY 4.0, credit "Hiring Radar". Job postings remain the property of the companies that

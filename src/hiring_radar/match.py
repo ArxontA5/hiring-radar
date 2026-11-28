@@ -38,6 +38,11 @@ DEFAULT_PROFILE: dict = {
                 "data labeling", "prompt engineer", "ai training", "coding expert", "python expert",
                 "software engineering expert", "model evaluation"],
     },
+    # A title that only matches the `gig` role (e.g. "Freelance AI Trainer") must also name one of these
+    # domains: AI-training marketplaces post hundreds of language, medicine and voice projects.
+    "gig_domains": ["coding", "code", "software", "programming", "programmer", "developer", "python", "sql",
+                    "javascript", "typescript", "java", "golang", "rust", "data", "machine learning", "ml",
+                    "backend", "full stack", "full-stack", "devops", "computer science", "swe"],
     # Titles that are never a fit, whatever role keyword they also contain.
     "exclude_titles": ["intern", "internship", "staff", "principal", "director", "head of", "vp",
                        "vice president", "chief", "manager", "architect", "lead", "sales", "account executive",
@@ -93,6 +98,8 @@ RESTRICTED = re.compile(
     re.I,
 )
 GIG_TYPE = re.compile(r"contract|freelanc|part[- ]?time|temporary|hourly|gig|consultant", re.I)
+# In titles "consultant" is usually a staff role, so only the unambiguous words count there.
+GIG_TITLE = re.compile(r"\b(?:temporary|freelance|contract|contractor|part[- ]time|hourly)\b", re.I)
 
 
 @dataclass
@@ -140,18 +147,23 @@ def remote_open_to_india(job: Job) -> bool:
 def segments(job: Job, profile: dict) -> list[str]:
     out = []
     loc = job.location
-    if is_india(loc):
+    if "aggregator" in job.board_tags:
+        # remote job boards: "Remote - India" there means "open to India", i.e. a remote foreign job
+        if profile.get("remote_global") and remote_open_to_india(job):
+            out.append("remote-global")
+    elif is_india(loc):
         cities = [c.lower() for c in profile.get("onsite_cities", [])]
         onsite_ok = ("bengaluru" in cities and is_bangalore(loc)) or any(c in loc.lower() for c in cities)
         # plain "India" with no city named: keep it rather than lose a possible Bengaluru job
         onsite_ok = onsite_ok or bool(re.fullmatch(r"[\s,;|]*india[\s,;|]*", loc, re.I))
         if onsite_ok or (profile.get("india_remote") and is_remote(job)):
             out.append("india")
-    if profile.get("remote_global") and "india" not in out and remote_open_to_india(job):
+    if profile.get("remote_global") and not out and remote_open_to_india(job):
         out.append("remote-global")
     if profile.get("gigs") and (
         "gig" in job.board_tags
         or GIG_TYPE.search(job.employment_type)
+        or GIG_TITLE.search(job.title)
         or (job.comp_interval or "").upper().endswith("HOUR")
     ):
         if out:  # only gigs someone in India can take
@@ -212,6 +224,8 @@ def score(job: Job, profile: dict) -> Match | None:
     if any(_has(title, x.strip()) for x in profile["exclude_titles"]):
         return None
     roles = [r for r, kws in profile["roles"].items() if any(_has(title, k) for k in kws)]
+    if roles == ["gig"] and not any(_has(title, d) for d in profile.get("gig_domains", [])):
+        roles = []  # an AI-training project outside your domains (languages, medicine, voice...)
     if not roles:
         return None
 

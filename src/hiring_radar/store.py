@@ -26,7 +26,7 @@ OBS_COLUMNS = """
     employment_type VARCHAR, workplace_type VARCHAR, is_remote BOOLEAN,
     platform_published_at TIMESTAMPTZ, description_hash VARCHAR,
     comp_min DOUBLE, comp_max DOUBLE, comp_currency VARCHAR, comp_interval VARCHAR,
-    source VARCHAR
+    source VARCHAR, company_name VARCHAR
 """
 
 RUN_COLUMNS = """
@@ -99,7 +99,7 @@ class SnapshotStore:
                     p.native_id, p.title, p.url, p.location_raw, p.locations_all, p.department,
                     p.team, p.employment_type, p.workplace_type, p.is_remote,
                     p.platform_published_at, h, p.comp_min, p.comp_max, p.comp_currency,
-                    p.comp_interval, p.source,
+                    p.comp_interval, p.source, p.company_name,
                 )
             )
 
@@ -107,7 +107,7 @@ class SnapshotStore:
         try:
             con.execute(f"CREATE TABLE obs ({OBS_COLUMNS})")
             if obs_rows:
-                con.executemany(f"INSERT INTO obs VALUES ({', '.join(['?'] * 23)})", obs_rows)
+                con.executemany(f"INSERT INTO obs VALUES ({', '.join(['?'] * 24)})", obs_rows)
             con.execute(f"CREATE TABLE runs ({RUN_COLUMNS})")
             if board_runs:
                 con.executemany(

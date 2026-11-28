@@ -374,4 +374,11 @@ The owner's goal comes first: a daily alert of **new jobs they can act on**. The
   - The same title at the same company counts once.
 - **New** means first seen today on a board tracked before today. A newly added board doesn't flood the feed (`--backlog` shows everything).
 - **Privacy:** the profile lives in a gitignored `profile.yaml` locally and the `PROFILE_YAML` secret in CI. CI logs show only counts, because Actions logs of a public repo are public. The digest goes to Telegram.
-- **Next steps:** widen collection toward the three segments: remote-global and gig boards in discovery, remote job boards (Remotive, RemoteOK, Himalayas, Jobicy), and Workday for GCCs.
+- **Sources added for the remote and gig segments (2026-11-28):**
+  - Remote job boards: Himalayas (India-eligible search, about 6.9k jobs, about 350 pages at 1.5 s, about 11 min), Jobicy (`india`, `anywhere`), Remote OK and Remotive.
+  - Each feed is one board with many companies (`company_name` per posting), tagged `aggregator`.
+  - Their terms allow reuse with credit and a link back, so `url` is always the board's own job page.
+  - Gig and AI-data boards: Meridial (unblocked, tagged `gig`), xAI (AI Tutor roles posted as "Temporary"), Mercor, Invisible, Toloka, Scale AI and others.
+  - Mercor's and Outlier's own task marketplaces have no public API, so they are not scraped.
+- **Gig domain filter:** a title that matches only the gig role must also name a profile `gig_domains` word (coding, Python, SQL, data and so on). The marketplaces post hundreds of language, medicine and voice projects.
+- **Next steps:** discovery should also accept boards that post remote-global jobs, not only India jobs. Then Workday for the GCCs.

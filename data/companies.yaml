@@ -2,7 +2,7 @@
 # Every board below was verified live on 2026-11-27 with >= 2 India postings.
 # Add companies via PR: one entry per company, one or more boards.
 # Optional per-company or per-board `discovered_via:` overrides the default below.
-#   platform: greenhouse | lever | ashby
+#   platform: greenhouse | lever | ashby | himalayas | jobicy | remoteok | remotive
 #   token:    board token from the careers URL
 #             (boards.greenhouse.io/<token>, jobs.lever.co/<token>, jobs.ashbyhq.com/<token>)
 
@@ -46,6 +46,26 @@ companies:
 - { company: Samsara, boards: [{ platform: greenhouse, token: samsara }], tags: [global, iot] }
 - { company: Figma, boards: [{ platform: greenhouse, token: figma }], tags: [global, design] }
 - { company: Notion, boards: [{ platform: ashby, token: notion }], tags: [global, saas] }
+
+# --- Remote job boards: many companies each; credited and linked back per their API terms (added 2026-11-28) ---
+- { company: Himalayas, slug: himalayas, discovered_via: manual, boards: [{ platform: himalayas, token: "country=India" }], tags: [aggregator, remote] }
+- { company: Jobicy, slug: jobicy, discovered_via: manual, boards: [{ platform: jobicy, token: india }, { platform: jobicy, token: anywhere }], tags: [aggregator, remote] }
+- { company: Remote OK, slug: remoteok, discovered_via: manual, boards: [{ platform: remoteok, token: all }], tags: [aggregator, remote] }
+- { company: Remotive, slug: remotive, discovered_via: manual, boards: [{ platform: remotive, token: all }], tags: [aggregator, remote] }
+
+# --- Gig and AI-data work (added 2026-11-28). `gig` = the board is mostly contract/expert work. ---
+- { company: Meridial, slug: meridial, discovered_via: manual, boards: [{ platform: greenhouse, token: agency }], tags: [gig, ai-data] }
+- { company: xAI, slug: xai, discovered_via: manual, boards: [{ platform: greenhouse, token: xai }], tags: [ai-lab] }  # AI Tutor roles are "Temporary"
+- { company: Toloka, slug: toloka, discovered_via: manual, boards: [{ platform: greenhouse, token: toloka }], tags: [ai-data] }
+- { company: Mercor, slug: mercor, discovered_via: manual, boards: [{ platform: ashby, token: mercor }], tags: [ai-data] }
+- { company: Surge AI, slug: surge-ai, discovered_via: manual, boards: [{ platform: ashby, token: surge-ai }], tags: [ai-data] }
+- { company: Scale AI, slug: scale-ai, discovered_via: manual, boards: [{ platform: greenhouse, token: scaleai }], tags: [ai-data] }
+- { company: Snorkel AI, slug: snorkel-ai, discovered_via: manual, boards: [{ platform: greenhouse, token: snorkelai }], tags: [ai-data] }
+- { company: Labelbox, slug: labelbox, discovered_via: manual, boards: [{ platform: greenhouse, token: labelbox }], tags: [ai-data] }
+- { company: Invisible Technologies, slug: invisible, discovered_via: manual, boards: [{ platform: greenhouse, token: invisibletech }], tags: [ai-data] }
+- { company: Turing, slug: turing, discovered_via: manual, boards: [{ platform: greenhouse, token: turing }], tags: [ai-data] }
+- { company: Appen, slug: appen, discovered_via: manual, boards: [{ platform: greenhouse, token: appen }], tags: [ai-data] }
+- { company: TELUS Digital, slug: telus-digital, discovered_via: manual, boards: [{ platform: ashby, token: telus-digital }], tags: [ai-data] }
 
 # --- Discovered via open board lists (reviewed 2026-11-28: staffing/gig boards removed) ---
 - { company: "3Y Health", slug: "3y-health", discovered_via: "job-board-aggregator@c8a1e38312fc", boards: [{ platform: ashby, token: "3y-health" }], tags: [discovered] }  # india=5 blr=5 total=39

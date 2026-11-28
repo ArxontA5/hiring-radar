@@ -4,7 +4,7 @@ from typing import Literal
 
 from pydantic import BaseModel, Field
 
-Platform = Literal["greenhouse", "lever", "ashby"]
+Platform = Literal["greenhouse", "lever", "ashby", "himalayas", "jobicy", "remoteok", "remotive"]
 
 
 class Board(BaseModel):
@@ -45,7 +45,7 @@ class Posting(BaseModel):
     comp_currency: str = ""
     comp_interval: str = ""
     source: str = "live"  # provenance: live | backfill:<dataset>
-    company_name: str = ""  # as published by the ATS (Greenhouse only); used for discovery naming
+    company_name: str = ""  # as published by the source (Greenhouse, remote job boards); stored since 2026-11-28
 
     @property
     def posting_key(self) -> str:
