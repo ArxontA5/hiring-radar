@@ -109,4 +109,4 @@ Proposes **101** boards with at least 3 India postings. Review before merging:
 | Crypto | `lever:crypto` | 3 | 3 | 94 |
 | Doxel | `lever:doxel` | 3 | 3 | 15 |
 
-Run stats: `{"upstream": "job-board-aggregator@c8a1e38312fc", "checked_this_run": 3600, "by_status": {"not_found": 1497, "no_india": 1725, "accepted": 101, "empty": 277}, "accepted_total": 101, "remaining_unchecked": {"greenhouse": 7114, "lever": 3161, "ashby": 1957}, "proposed": 101}`
+Run stats: `{"upstream": "job-board-aggregator@c8a1e38312fc", "checked_this_run": 0, "by_status": {}, "accepted_total": 101, "remaining_unchecked": {"greenhouse": 7114, "lever": 3161, "ashby": 1957}, "proposed": 101}`
