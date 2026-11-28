@@ -44,6 +44,17 @@ jobs:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
 
+      # Personal feed: profile comes from a secret; only counts reach the (public) log.
+      - name: Personal matches
+        if: always()
+        env:
+          PROFILE_YAML: ${{ secrets.PROFILE_YAML }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: |
+          if [ -n "$PROFILE_YAML" ]; then printf '%s\n' "$PROFILE_YAML" > profile.yaml; fi
+          hiring-radar matches --state state --notify
+
       - name: Board health
         if: always()
         run: hiring-radar health --state state

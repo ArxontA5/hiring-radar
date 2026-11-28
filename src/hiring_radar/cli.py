@@ -101,6 +101,30 @@ def cmd_health(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_matches(args: argparse.Namespace) -> int:
+    from .feed import digest, matches_for
+    from .match import load_profile
+
+    run_date = date.fromisoformat(args.date) if args.date else date.today()
+    profile = load_profile(args.profile)
+    matches = matches_for(args.state, run_date, args.companies, profile, include_backlog=args.backlog)
+    counts: dict[str, int] = {}
+    for m in matches:
+        seg = "gig" if "gig" in m.segments else m.segments[0]
+        counts[seg] = counts.get(seg, 0) + 1
+    # Counts only by default: Actions logs of a public repo are public, the matches are personal.
+    print(f"matches {run_date}: {len(matches)} {counts}")
+    if args.show:
+        for m in matches[: args.limit]:
+            j = m.job
+            print(f"[{m.score:3}] {j.title} | {j.company} | {j.location.split(' | ')[0]} | {m.pay} | "
+                  f"{'; '.join(m.reasons)}\n      {j.url}")
+    if args.notify:
+        for msg in digest(matches, run_date, per_segment=args.per_segment):
+            _notify(msg, silent=False)
+    return 0
+
+
 def main() -> None:
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8", errors="replace")
@@ -128,6 +152,19 @@ def main() -> None:
     health.add_argument("--state", default="state")
     health.add_argument("--dead-after", type=int, default=3)
     health.set_defaults(func=cmd_health)
+
+    mt = sub.add_parser("matches", help="rank today's new postings against your profile (personal feed)")
+    mt.add_argument("--companies", default="data/companies.yaml")
+    mt.add_argument("--state", default="state")
+    mt.add_argument("--profile", default=os.getenv("HIRING_RADAR_PROFILE", "profile.yaml"),
+                    help="private profile YAML (gitignored); defaults apply if missing")
+    mt.add_argument("--date", help="snapshot date (YYYY-MM-DD), default today")
+    mt.add_argument("--backlog", action="store_true", help="rank every open posting, not only new ones")
+    mt.add_argument("--show", action="store_true", help="print the matches (keep off in public CI logs)")
+    mt.add_argument("--limit", type=int, default=50)
+    mt.add_argument("--notify", action="store_true", help="send the digest to Telegram")
+    mt.add_argument("--per-segment", type=int, default=8)
+    mt.set_defaults(func=cmd_matches)
 
     args = parser.parse_args()
     sys.exit(args.func(args))

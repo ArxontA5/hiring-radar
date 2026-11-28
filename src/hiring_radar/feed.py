@@ -1,0 +1,114 @@
+"""Personal alert feed: new postings from a snapshot, ranked for one profile (design §15).
+
+"New" means first seen on `run_date` on a board that was already tracked before that day, so a board
+added today does not flood the feed with its whole backlog (use `include_backlog` for that).
+"""
+
+from __future__ import annotations
+
+from collections import defaultdict
+from datetime import date
+from pathlib import Path
+
+import duckdb
+
+from .companies import load_boards
+from .match import Job, Match, rank
+
+TELEGRAM_LIMIT = 3900  # below Telegram's 4096 chars, leaves room for the header
+
+
+def _files(state: Path, table: str, pred) -> list[str]:
+    return sorted(p.as_posix() for p in (state / table).glob("*.parquet") if pred(p.stem))
+
+
+def load_jobs(state: str | Path, run_date: date, companies_path: str | Path, include_backlog: bool = False) -> list[Job]:
+    state = Path(state)
+    day = run_date.isoformat()
+    today = _files(state, "observations", lambda s: s == day)
+    if not today:
+        raise FileNotFoundError(f"no observations for {day} in {state}")
+    before = _files(state, "observations", lambda s: s < day)
+    descs = _files(state, "descriptions", lambda s: s <= day)
+    boards = load_boards(companies_path)
+    names = {b.company_slug: b.company for b in boards}
+    tags = {(b.platform, b.token.lower()): b.tags for b in boards}
+
+    con = duckdb.connect()
+    con.execute(f"CREATE VIEW today AS SELECT * FROM read_parquet({today!r}, union_by_name = true)")
+    if before and not include_backlog:
+        con.execute(
+            f"CREATE VIEW prev AS SELECT DISTINCT posting_key, platform, board_token "
+            f"FROM read_parquet({before!r}, union_by_name = true)"
+        )
+        new_filter = (
+            "AND t.posting_key NOT IN (SELECT posting_key FROM prev) "
+            "AND (t.platform, t.board_token) IN (SELECT platform, board_token FROM prev)"
+        )
+    else:
+        new_filter = ""
+    desc_join = ""
+    desc_col = "''"
+    if descs:
+        con.execute(f"CREATE VIEW d AS SELECT hash, any_value(text) AS text FROM read_parquet({descs!r}) GROUP BY hash")
+        desc_join = "LEFT JOIN d ON d.hash = t.description_hash"
+        desc_col = "coalesce(d.text, '')"
+    rows = con.execute(
+        f"""
+        SELECT t.posting_key, t.company_slug, t.platform, t.board_token, t.title, t.url,
+               concat_ws(' | ', t.location_raw, array_to_string(t.locations_all, ' | ')),
+               coalesce(t.workplace_type, ''), coalesce(t.employment_type, ''), {desc_col},
+               t.comp_min, t.comp_max, coalesce(t.comp_currency, ''), coalesce(t.comp_interval, '')
+        FROM today t {desc_join}
+        WHERE true {new_filter}
+        """
+    ).fetchall()
+    return [
+        Job(
+            posting_key=r[0], company=names.get(r[1], r[1]), title=r[4], url=r[5], location=r[6],
+            workplace_type=r[7], employment_type=r[8], description=r[9], comp_min=r[10], comp_max=r[11],
+            comp_currency=r[12], comp_interval=r[13], board_tags=tags.get((r[2], r[3].lower()), []),
+        )
+        for r in rows
+    ]
+
+
+SEGMENT_TITLES = {"india": "🇮🇳 India (Bengaluru / remote)", "remote-global": "🌍 Remote, open to India",
+                  "gig": "🧩 Gigs & contract"}
+
+
+def digest(matches: list[Match], run_date: date, per_segment: int = 8) -> list[str]:
+    """Telegram messages (each under the size limit): best matches grouped by segment."""
+    if not matches:
+        return [f"🎯 Hiring Radar {run_date}: no new matches today."]
+    by_seg: dict[str, list[Match]] = defaultdict(list)
+    for m in matches:
+        by_seg["gig" if "gig" in m.segments else m.segments[0]].append(m)
+    header = (f"🎯 Hiring Radar {run_date}: {len(matches)} new matches "
+              + " · ".join(f"{k} {len(v)}" for k, v in by_seg.items()))
+    blocks = [header]
+    for seg in ("india", "remote-global", "gig"):
+        items = by_seg.get(seg)
+        if not items:
+            continue
+        lines = [f"\n{SEGMENT_TITLES[seg]}"]
+        for m in items[:per_segment]:
+            j = m.job
+            loc = j.location.split(" | ")[0][:40]
+            extra = f" · {m.pay}" if m.pay else ""
+            lines.append(f"[{m.score}] {j.title} — {j.company} ({loc}){extra}\n{j.url}")
+        if len(items) > per_segment:
+            lines.append(f"…and {len(items) - per_segment} more")
+        blocks.append("\n".join(lines))
+    messages, cur = [], ""
+    for b in blocks:
+        if cur and len(cur) + len(b) + 1 > TELEGRAM_LIMIT:
+            messages.append(cur)
+            cur = ""
+        cur = f"{cur}\n{b}" if cur else b
+    messages.append(cur)
+    return messages
+
+
+def matches_for(state, run_date, companies_path, profile, include_backlog=False) -> list[Match]:
+    return rank(load_jobs(state, run_date, companies_path, include_backlog), profile)

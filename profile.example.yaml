@@ -1,0 +1,14 @@
+# Copy to profile.yaml (gitignored) and edit. In CI, store the same YAML in the PROFILE_YAML secret.
+# Keys you leave out keep the defaults in src/hiring_radar/match.py; dict keys (roles, min_pay) merge.
+experience_years: [2, 5]        # jobs asking for more than max+1 years are dropped
+onsite_cities: [bengaluru]      # on-site / hybrid jobs only in these cities
+india_remote: true              # remote jobs anywhere in India
+remote_global: true             # remote jobs open to someone in India
+gigs: true                      # contract, freelance, hourly and AI-training work
+min_pay:                        # drop jobs whose stated pay is clearly below this
+  INR_year: 1500000
+  USD_hour: 20
+min_score: 40
+# roles:                        # add or override keyword groups matched against titles
+#   data: [data engineer, analytics engineer, etl, scraping]
+# skills: [python, sql, duckdb]   # each one found in a description adds points

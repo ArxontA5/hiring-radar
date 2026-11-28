@@ -9,3 +9,5 @@ dist/
 # local snapshot state (CI keeps it on the `data` branch)
 state/
 *.duckdb
+# personal job profile (never commit)
+profile.yaml

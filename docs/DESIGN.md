@@ -355,3 +355,23 @@ The history is the product, so **start the daily cron at M1** even before the di
   At about 300 boards, expect roughly 4 MB/day of observations; compact them into monthly files once the branch passes about 1 GB.
 - **First live run (2026-11-27):** 33/33 boards ok, 5,553 postings, 49.5 s at 1 request/second per host.
 - **Compensation:** Ashby's `summaryComponents[compensationType=Salary]` is parsed; in practice almost no India postings publish it (1 of 286 on day one).
+
+## 15. Personal feed (decided 2026-11-28)
+
+The owner's goal comes first: a daily alert of **new jobs they can act on**. The public dataset is a by-product.
+
+- **Segments** (`match.py`):
+  - `india`: on-site or hybrid in the profile's cities, or remote anywhere in India.
+  - `remote-global`: remote and open to India. This excludes "Remote – US" and any description that requires US, UK or EU residence or work authorization.
+  - `gig`: contract, freelance, part-time or hourly work, or a board tagged `gig`. It must also be open to India.
+- **Scoring is explainable.** Every point comes with a reason that appears in the alert:
+  - a role keyword in the title, which is required;
+  - required years compared with the profile range (too senior is dropped);
+  - "Senior" in the title is a penalty;
+  - each profile skill found in the description adds points;
+  - stated pay adds points, and stated pay below the floor drops the job.
+  - Excluded titles (Staff, Principal, Lead, Manager, QA and so on) are dropped.
+  - The same title at the same company counts once.
+- **New** means first seen today on a board tracked before today. A newly added board doesn't flood the feed (`--backlog` shows everything).
+- **Privacy:** the profile lives in a gitignored `profile.yaml` locally and the `PROFILE_YAML` secret in CI. CI logs show only counts, because Actions logs of a public repo are public. The digest goes to Telegram.
+- **Next steps:** widen collection toward the three segments: remote-global and gig boards in discovery, remote job boards (Remotive, RemoteOK, Himalayas, Jobicy), and Workday for GCCs.
