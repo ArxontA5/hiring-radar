@@ -10,7 +10,7 @@ permissions:
   issues: write
 
 concurrency:
-  group: daily-collect
+  group: data-branch # shared with discovery: one writer of the data branch at a time
   cancel-in-progress: false
 
 jobs:

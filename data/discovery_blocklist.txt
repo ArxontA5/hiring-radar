@@ -1,0 +1,2 @@
+# Boards rejected during discovery review: one `platform:token` per line.
+# They are never proposed again.

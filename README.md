@@ -42,7 +42,9 @@ GROUP BY 1 ORDER BY 2 DESC;
 
 ## Add a company
 
-Find the board token in the company's careers URL (`boards.greenhouse.io/<token>`, `jobs.lever.co/<token>`, `jobs.ashbyhq.com/<token>`) and open a PR adding it to [`data/companies.yaml`](data/companies.yaml).
+**Automatically:** the daily [discovery workflow](.github/workflows/discovery.yml) checks about 15.9k boards from open community lists for India postings, and proposes the ones it finds in a single review PR (design §4.1). To reject a proposed board, add `platform:token` to [`data/discovery_blocklist.txt`](data/discovery_blocklist.txt).
+
+**By hand:** find the board token in the company's careers URL (`boards.greenhouse.io/<token>`, `jobs.lever.co/<token>`, `jobs.ashbyhq.com/<token>`) and open a PR adding it to [`data/companies.yaml`](data/companies.yaml).
 
 ## Provenance & credits
 

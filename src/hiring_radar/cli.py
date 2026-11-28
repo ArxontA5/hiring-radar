@@ -7,6 +7,7 @@ from pathlib import Path
 import httpx
 
 from .companies import load_boards
+from .discovery import discover
 from .http import redact
 from .reports import append_run_log, write_board_health, write_data_readme
 from .run import collect
@@ -56,6 +57,24 @@ def cmd_run(args: argparse.Namespace) -> int:
     return 1 if unhealthy else 0
 
 
+def cmd_discover(args: argparse.Namespace) -> int:
+    stats = discover(
+        companies_path=Path(args.companies),
+        state_dir=Path(args.state),
+        blocklist_path=Path(args.blocklist),
+        budget_per_platform=args.budget,
+        write_companies=args.write_companies,
+    )
+    print(summary_json(stats))
+    if stats.get("proposed"):
+        _notify(
+            f"🔭 Hiring Radar discovery: {stats['proposed']} India boards proposed for review "
+            f"({stats['upstream']})",
+            silent=True,
+        )
+    return 0
+
+
 def cmd_health(args: argparse.Namespace) -> int:
     path, dead = write_board_health(args.state, dead_after=args.dead_after)
     issue_body = Path(args.state) / "reports" / "dead_boards.md"
@@ -96,6 +115,14 @@ def main() -> None:
     run.add_argument("--max-fail-ratio", type=float, default=0.5)
     run.add_argument("--dead-after", type=int, default=3, help="consecutive 404 runs before a board is dead")
     run.set_defaults(func=cmd_run)
+
+    disc = sub.add_parser("discover", help="check open board lists for India-hiring boards")
+    disc.add_argument("--companies", default="data/companies.yaml")
+    disc.add_argument("--state", default="state")
+    disc.add_argument("--blocklist", default="data/discovery_blocklist.txt")
+    disc.add_argument("--budget", type=int, default=1200, help="max boards checked per platform this run")
+    disc.add_argument("--write-companies", action="store_true", help="append accepted boards to companies.yaml")
+    disc.set_defaults(func=cmd_discover)
 
     health = sub.add_parser("health", help="report board health; writes reports/dead_boards.md if any are dead")
     health.add_argument("--state", default="state")

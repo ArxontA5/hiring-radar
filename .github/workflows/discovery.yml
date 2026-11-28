@@ -1,0 +1,95 @@
+name: discovery
+
+# Checks open community board lists for India-hiring boards (design §4.1).
+# Progress (`discovery/checked.csv`) is kept on the `data` branch, so each run resumes where the last
+# stopped. Accepted boards are proposed in ONE review PR (branch `discovery/proposed`), never merged
+# automatically.
+
+on:
+  schedule:
+    - cron: "30 21 * * *" # 03:00 IST, well clear of daily-collect at 07:00 IST
+  workflow_dispatch:
+    inputs:
+      budget:
+        description: "Max boards checked per platform this run"
+        default: "1200"
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: data-branch # shared with daily-collect: only one job writes the data branch at a time
+  cancel-in-progress: false
+
+jobs:
+  discover:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    env:
+      REPO_URL: https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check out data branch
+        run: git clone --depth 1 --branch data "$REPO_URL" state
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - run: pip install .
+
+      - name: Discover
+        run: hiring-radar discover --state state --budget "${{ inputs.budget || '1200' }}" --write-companies
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+
+      # Save progress even if the run failed part-way (checked.csv is checkpointed every minute).
+      - name: Commit discovery progress to data branch
+        if: always()
+        run: |
+          cd state
+          git config user.name "hiring-radar-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A discovery
+          git diff --cached --quiet && { echo "no progress to commit"; exit 0; }
+          git commit -m "discovery: progress $(date -u +%F)"
+          git push origin data
+
+      - name: Open or update the review PR
+        run: |
+          if git diff --quiet -- data/companies.yaml; then
+            echo "no new boards to propose"; exit 0
+          fi
+          git config user.name "hiring-radar-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -C discovery/proposed
+          git add data/companies.yaml
+          git commit -m "discovery: propose India boards from open board lists"
+          git push --force origin discovery/proposed
+          open=$(gh pr list --head discovery/proposed --state open --json number --jq '.[0].number')
+          if [ -n "$open" ]; then
+            gh pr edit "$open" --body-file state/discovery/pr_body.md
+            exit 0
+          fi
+          if gh pr create --base main --head discovery/proposed \
+               --title "Discovery: new India job boards (review)" \
+               --body-file state/discovery/pr_body.md --label discovery,provenance; then
+            exit 0
+          fi
+          # Repo setting "Allow GitHub Actions to create pull requests" is off: fall back to one
+          # issue with a one-click compare link (branch discovery/proposed is already pushed).
+          compare="https://github.com/${{ github.repository }}/compare/main...discovery/proposed?expand=1"
+          { echo "**Open the review PR:** $compare"; echo; cat state/discovery/pr_body.md; } > issue_body.md
+          title="Discovery: new India job boards ready for review"
+          issue=$(gh issue list --state open --search "in:title \"$title\"" --json number --jq '.[0].number')
+          if [ -z "$issue" ]; then
+            gh issue create --title "$title" --body-file issue_body.md --label discovery
+          else
+            gh issue edit "$issue" --body-file issue_body.md
+          fi

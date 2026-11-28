@@ -32,6 +32,7 @@ def normalize(board: Board, job: dict[str, Any]) -> Posting | None:
         department=" / ".join(d for d in departments if d),
         platform_published_at=parse_iso(job.get("first_published")) or parse_iso(job.get("updated_at")),
         description_text=html_to_text(str(job.get("content") or "")),
+        company_name=str(job.get("company_name") or ""),
     )
 
 

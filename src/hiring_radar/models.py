@@ -45,6 +45,7 @@ class Posting(BaseModel):
     comp_currency: str = ""
     comp_interval: str = ""
     source: str = "live"  # provenance: live | backfill:<dataset>
+    company_name: str = ""  # as published by the ATS (Greenhouse only); used for discovery naming
 
     @property
     def posting_key(self) -> str:

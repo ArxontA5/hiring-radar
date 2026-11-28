@@ -120,9 +120,11 @@ All three are public JSON APIs with no authentication.
 **Flow (`hiring-radar discover`, weekly workflow):**
 1. Download the lists and keep the upstream commit SHA (stored as `discovered_via`, e.g. `job-board-aggregator@<sha>`).
 2. Drop boards already in `companies.yaml` or already rejected (`data/discovery/rejected.csv`, so they are not re-checked every week).
-3. Check each candidate politely with the normal fetcher (≤1 request/second per host, sequential per platform), spreading the 27.8k boards over several weekly runs with a resumable cursor (`data/discovery/cursor.json`).
+3. Check each candidate politely with the normal fetcher (≤1 request/second per host, sequential per platform), at most `--budget` boards per platform per run. `discovery/checked.csv` on the data branch records every verdict and doubles as the cursor, so runs resume where they stopped. Verdicts expire and get re-checked: `no_india` after 90 days, `empty` after 30, `not_found` after 180, `error` after 7; `accepted` never.
 4. Keep a board if **≥ 3 postings normalize to an Indian location**. Record `india_postings`, `bangalore_postings`, `total_postings`, `checked_at`.
-5. Write `data/discovery/candidates.csv` and open **one PR** adding the accepted boards to `companies.yaml` with `discovered_via` set. A human reviews it (company name, de-duplication, tags) before merging. Nothing is added silently.
+5. Append accepted boards to `companies.yaml` (under a "pending review" marker, tagged `discovered`, with `discovered_via` set) on branch `discovery/proposed`, and open or update **one PR**. A human reviews it (company names guessed from tokens, merging duplicates, tags) before merging. Nothing is added silently. Rejected boards go in `data/discovery_blocklist.txt` and are never proposed again.
+
+**Schedule:** daily at 03:00 IST with a budget of 1,200 boards per platform (≈25 min at 1 request/second). The first full sweep takes about a week (Greenhouse is the longest at 8.3k boards); after that, runs only check new upstream boards and expired verdicts.
 
 **Workday** joins discovery once the native fetcher exists (`POST {tenant}.wdN.myworkdayjobs.com/wday/cxs/{tenant}/{site}/jobs`, checked live against NVIDIA on 2026-11-27).
 
