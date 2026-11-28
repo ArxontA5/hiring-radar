@@ -291,42 +291,45 @@ function buildDashboard() {
   d.getRange('H13').setValue('applied ÷ reviewed · interviews ÷ applied · offers ÷ interviews')
     .setFontColor(grey).setFontSize(8);
 
-  // Right 2: skills chart, from a sorted helper table hidden in S:W.
+  // Right 2: skills. Charts read only VISIBLE cells: in v2 both charts read hidden helper columns and
+  // the skills chart rendered blank even with ChartHiddenDimensionStrategy.SHOW_BOTH. So the sorted
+  // table is shown (H17:I40) and charted; only the raw per-skill counts stay hidden in S:U.
   section('H15', '4. Your skills in open matches');
+  head('H16:I16', ['Skill', 'Open matches']);
   d.getRange('S1:U1').setValues([['skill', 'open matches', 'regex']]);
   d.getRange(2, 19, SKILLS.length, 3).setValues(SKILLS.map(([label, re], i) => [label,
     `=SUMPRODUCT(REGEXMATCH(${c('Skills')}&"", U${2 + i})*(${c('Closed')}="")*(${c('Key')}<>""))`, re]));
-  d.getRange('V1:W1').setValues([['skill', 'open matches']]);
-  d.getRange('V2').setFormula(`=SORT(S2:T${1 + SKILLS.length}, 2, FALSE)`);
-  d.insertChart(d.newChart()
-    .setHiddenDimensionStrategy(Charts.ChartHiddenDimensionStrategy.SHOW_BOTH).setChartType(Charts.ChartType.BAR)
-    .addRange(d.getRange(`V1:W${1 + SKILLS.length}`)).setNumHeaders(1).setPosition(16, 8, 0, 0)
+  d.getRange('H17').setFormula(`=SORT(S2:T${1 + SKILLS.length}, 2, FALSE)`);
+  d.getRange(`H17:I${16 + SKILLS.length}`).setFontSize(9);
+  d.insertChart(d.newChart().setChartType(Charts.ChartType.BAR)
+    .addRange(d.getRange(`H17:I${16 + SKILLS.length}`)).setPosition(16, 11, 0, 0)
     .setOption('legend', {position: 'none'}).setOption('colors', ['#4285f4'])
     .setOption('chartArea', {left: 150, top: 10, width: '60%', height: '92%'})
-    .setOption('width', 360).setOption('height', 560).build());
+    .setOption('width', 380).setOption('height', 520).build());
 
-  // Bottom: new matches per day, helper table hidden in Y:AB. The first sync day loaded the whole
-  // backlog, so it is left out: it would flatten every other day.
+  // Bottom: new matches per day. Its table sits visibly under the chart (same reason as above). The
+  // first sync day loaded the whole backlog, so it is left out: it would flatten every other day.
   section('A45', '5. New matches per day, last 30 days (first backlog day excluded)');
   const segs = ['india', 'remote-global', 'gig'];
-  const segCols = ['Z', 'AA', 'AB'];
-  d.getRange('Y1:AB1').setValues([['day'].concat(segs)]);
-  d.getRange('Y2').setFormula('=SEQUENCE(30, 1, TODAY()-29)');
-  d.getRange('Y2:Y31').setNumberFormat('d mmm');
+  const t0 = 62;  // table A62:D92, under the chart (rows 46-60)
+  d.getRange(`A${t0 - 1}`).setValue('Data for chart 5').setFontColor(grey).setFontSize(8);
+  head(`A${t0}:D${t0}`, ['Day'].concat(segs));
+  d.getRange(`A${t0 + 1}`).setFormula('=SEQUENCE(30, 1, TODAY()-29)');
+  d.getRange(`A${t0 + 1}:A${t0 + 30}`).setNumberFormat('d mmm');
   const rows = [];
-  for (let i = 0; i < 30; i++) {
-    const r = 2 + i;
-    rows.push(segCols.map(col =>
-      `=IF($Y${r}=MIN(${c('First seen')}),0,COUNTIFS(${c('First seen')},$Y${r},${c('Segment')},${col}$1))`));
+  for (let i = 1; i <= 30; i++) {
+    const r = t0 + i;
+    rows.push(['B', 'C', 'D'].map(col =>
+      `=IF($A${r}=MIN(${c('First seen')}),0,COUNTIFS(${c('First seen')},$A${r},${c('Segment')},${col}$${t0}))`));
   }
-  d.getRange('Z2:AB31').setFormulas(rows);
-  d.insertChart(d.newChart()
-    .setHiddenDimensionStrategy(Charts.ChartHiddenDimensionStrategy.SHOW_BOTH).setChartType(Charts.ChartType.COLUMN).addRange(d.getRange('Y1:AB31'))
+  d.getRange(`B${t0 + 1}:D${t0 + 30}`).setFormulas(rows);
+  d.getRange(`A${t0}:D${t0 + 30}`).setFontSize(8).setFontColor(grey);
+  d.insertChart(d.newChart().setChartType(Charts.ChartType.COLUMN).addRange(d.getRange(`A${t0}:D${t0 + 30}`))
     .setNumHeaders(1).setPosition(46, 1, 0, 0).setOption('isStacked', true)
     .setOption('colors', ['#34a853', '#4285f4', '#fbbc04']).setOption('legend', {position: 'top'})
     .setOption('width', 820).setOption('height', 280).build());
 
-  d.hideColumns(19, 10);  // S:AB helpers
+  d.hideColumns(19, 3);  // S:U raw skill counts (not charted directly)
   d.setFrozenRows(4);
   d.setHiddenGridlines(true);
   ss.setActiveSheet(d);
