@@ -47,32 +47,31 @@ companies:
 - { company: Figma, boards: [{ platform: greenhouse, token: figma }], tags: [global, design] }
 - { company: Notion, boards: [{ platform: ashby, token: notion }], tags: [global, saas] }
 
-# --- Discovered: pending review (open board lists) ---
+# --- Discovered via open board lists (reviewed 2026-11-28: staffing/gig boards removed) ---
 - { company: "3Y Health", slug: "3y-health", discovered_via: "job-board-aggregator@c8a1e38312fc", boards: [{ platform: ashby, token: "3y-health" }], tags: [discovered] }  # india=5 blr=5 total=39
 - { company: "Adaption", slug: "adaption", discovered_via: "job-board-aggregator@c8a1e38312fc", boards: [{ platform: ashby, token: "adaption" }], tags: [discovered] }  # india=4 blr=0 total=12
 - { company: "Airwallex", slug: "airwallex", discovered_via: "job-board-aggregator@c8a1e38312fc", boards: [{ platform: ashby, token: "airwallex" }], tags: [discovered] }  # india=10 blr=10 total=502
-- { company: "Altimate", slug: "altimate", discovered_via: "job-board-aggregator@c8a1e38312fc", boards: [{ platform: ashby, token: "altimate" }], tags: [discovered] }  # india=4 blr=4 total=6
+- { company: "Altimate.ai", slug: "altimate-ai", discovered_via: "job-board-aggregator@c8a1e38312fc", boards: [{ platform: ashby, token: "altimate" }], tags: [discovered] }  # india=4 blr=4 total=6
 - { company: "Amperos", slug: "amperos", discovered_via: "job-board-aggregator@c8a1e38312fc", boards: [{ platform: ashby, token: "amperos" }], tags: [discovered] }  # india=8 blr=0 total=21
 - { company: "Anyscale", slug: "anyscale", discovered_via: "job-board-aggregator@c8a1e38312fc", boards: [{ platform: ashby, token: "anyscale" }], tags: [discovered] }  # india=5 blr=5 total=24
 - { company: "Articul8", slug: "articul8", discovered_via: "job-board-aggregator@c8a1e38312fc", boards: [{ platform: ashby, token: "articul8" }], tags: [discovered] }  # india=3 blr=3 total=20
 - { company: "Aspora", slug: "aspora", discovered_via: "job-board-aggregator@c8a1e38312fc", boards: [{ platform: ashby, token: "aspora" }], tags: [discovered] }  # india=7 blr=7 total=11
-- { company: "Bjakcareer", slug: "bjakcareer", discovered_via: "job-board-aggregator@c8a1e38312fc", boards: [{ platform: ashby, token: "bjakcareer" }], tags: [discovered] }  # india=24 blr=0 total=1581
-- { company: "Broccoli", slug: "broccoli", discovered_via: "job-board-aggregator@c8a1e38312fc", boards: [{ platform: ashby, token: "broccoli" }], tags: [discovered] }  # india=3 blr=3 total=21
-- { company: "Bullpen Talent", slug: "bullpen-talent", discovered_via: "job-board-aggregator@c8a1e38312fc", boards: [{ platform: ashby, token: "bullpen-talent" }], tags: [discovered] }  # india=3 blr=0 total=10
+- { company: "BJAK", slug: "bjak", discovered_via: "job-board-aggregator@c8a1e38312fc", boards: [{ platform: ashby, token: "bjakcareer" }], tags: [discovered, mass-posting] }  # india=24 blr=0 total=1581
+- { company: "Broccoli AI", slug: "broccoli-ai", discovered_via: "job-board-aggregator@c8a1e38312fc", boards: [{ platform: ashby, token: "broccoli" }], tags: [discovered] }  # india=3 blr=3 total=21
 - { company: "Bureau", slug: "bureau", discovered_via: "job-board-aggregator@c8a1e38312fc", boards: [{ platform: ashby, token: "bureau" }], tags: [discovered] }  # india=16 blr=13 total=17
 - { company: "Ciroos", slug: "ciroos", discovered_via: "job-board-aggregator@c8a1e38312fc", boards: [{ platform: ashby, token: "ciroos" }], tags: [discovered] }  # india=4 blr=4 total=7
-- { company: "Coderabbit", slug: "coderabbit", discovered_via: "job-board-aggregator@c8a1e38312fc", boards: [{ platform: ashby, token: "coderabbit" }], tags: [discovered] }  # india=5 blr=5 total=60
+- { company: "CodeRabbit", slug: "coderabbit", discovered_via: "job-board-aggregator@c8a1e38312fc", boards: [{ platform: ashby, token: "coderabbit" }], tags: [discovered] }  # india=5 blr=5 total=60
 - { company: "Cognition", slug: "cognition", discovered_via: "job-board-aggregator@c8a1e38312fc", boards: [{ platform: ashby, token: "cognition" }], tags: [discovered] }  # india=3 blr=0 total=120
 - { company: "Commure", slug: "commure", discovered_via: "job-board-aggregator@c8a1e38312fc", boards: [{ platform: ashby, token: "commure" }], tags: [discovered] }  # india=4 blr=1 total=72
-- { company: "Coram Ai", slug: "coram-ai", discovered_via: "job-board-aggregator@c8a1e38312fc", boards: [{ platform: ashby, token: "coram-ai" }], tags: [discovered] }  # india=8 blr=8 total=41
-- { company: "Cube", slug: "cube", discovered_via: "job-board-aggregator@c8a1e38312fc", boards: [{ platform: ashby, token: "cube" }], tags: [discovered] }  # india=3 blr=3 total=16
+- { company: "Coram AI", slug: "coram-ai", discovered_via: "job-board-aggregator@c8a1e38312fc", boards: [{ platform: ashby, token: "coram-ai" }], tags: [discovered] }  # india=8 blr=8 total=41
+- { company: "CUBE", slug: "cube", discovered_via: "job-board-aggregator@c8a1e38312fc", boards: [{ platform: ashby, token: "cube" }], tags: [discovered] }  # india=3 blr=3 total=16
 - { company: "Cursor", slug: "cursor", discovered_via: "job-board-aggregator@c8a1e38312fc", boards: [{ platform: ashby, token: "cursor" }], tags: [discovered] }  # india=5 blr=4 total=87
 - { company: "Cyberhaven", slug: "cyberhaven", discovered_via: "job-board-aggregator@c8a1e38312fc", boards: [{ platform: ashby, token: "cyberhaven" }], tags: [discovered] }  # india=9 blr=7 total=37
 - { company: "Demandbase", slug: "demandbase", discovered_via: "job-board-aggregator@c8a1e38312fc", boards: [{ platform: ashby, token: "demandbase" }], tags: [discovered] }  # india=4 blr=0 total=13
 - { company: "Diagrid", slug: "diagrid", discovered_via: "job-board-aggregator@c8a1e38312fc", boards: [{ platform: ashby, token: "diagrid" }], tags: [discovered] }  # india=3 blr=3 total=7
-- { company: "Elevenlabs", slug: "elevenlabs", discovered_via: "job-board-aggregator@c8a1e38312fc", boards: [{ platform: ashby, token: "elevenlabs" }], tags: [discovered] }  # india=7 blr=0 total=108
+- { company: "ElevenLabs", slug: "elevenlabs", discovered_via: "job-board-aggregator@c8a1e38312fc", boards: [{ platform: ashby, token: "elevenlabs" }], tags: [discovered] }  # india=7 blr=0 total=108
 - { company: "G2", slug: "g2", discovered_via: "job-board-aggregator@c8a1e38312fc", boards: [{ platform: ashby, token: "g2" }], tags: [discovered] }  # india=19 blr=16 total=44
-- { company: "Hackerone", slug: "hackerone", discovered_via: "job-board-aggregator@c8a1e38312fc", boards: [{ platform: ashby, token: "hackerone" }], tags: [discovered] }  # india=4 blr=0 total=13
+- { company: "HackerOne", slug: "hackerone", discovered_via: "job-board-aggregator@c8a1e38312fc", boards: [{ platform: ashby, token: "hackerone" }], tags: [discovered] }  # india=4 blr=0 total=13
 - { company: "Handshake", slug: "handshake", discovered_via: "job-board-aggregator@c8a1e38312fc", boards: [{ platform: ashby, token: "handshake" }], tags: [discovered] }  # india=14 blr=0 total=71
 - { company: "Harvey", slug: "harvey", discovered_via: "job-board-aggregator@c8a1e38312fc", boards: [{ platform: ashby, token: "harvey" }], tags: [discovered] }  # india=8 blr=8 total=387
 - { company: "66degrees", slug: "66degrees", discovered_via: "job-board-aggregator@c8a1e38312fc", boards: [{ platform: greenhouse, token: "66degrees" }], tags: [discovered] }  # india=10 blr=3 total=19
@@ -81,27 +80,25 @@ companies:
 - { company: "Abacus Insights", slug: "abacus-insights", discovered_via: "job-board-aggregator@c8a1e38312fc", boards: [{ platform: greenhouse, token: "abacusinsights" }], tags: [discovered] }  # india=6 blr=0 total=16
 - { company: "Abnormal", slug: "abnormal", discovered_via: "job-board-aggregator@c8a1e38312fc", boards: [{ platform: greenhouse, token: "abnormalsecurity" }], tags: [discovered] }  # india=10 blr=10 total=83
 - { company: "Acumen", slug: "acumen", discovered_via: "job-board-aggregator@c8a1e38312fc", boards: [{ platform: greenhouse, token: "acumen" }], tags: [discovered] }  # india=3 blr=2 total=9
-- { company: "Acurus Solutions Private Limited", slug: "acurus-solutions-private-limited", discovered_via: "job-board-aggregator@c8a1e38312fc", boards: [{ platform: greenhouse, token: "acurussolutions" }], tags: [discovered] }  # india=11 blr=0 total=11
+- { company: "Acurus Solutions", slug: "acurus-solutions", discovered_via: "job-board-aggregator@c8a1e38312fc", boards: [{ platform: greenhouse, token: "acurussolutions" }], tags: [discovered] }  # india=11 blr=0 total=11
 - { company: "Addepar", slug: "addepar", discovered_via: "job-board-aggregator@c8a1e38312fc", boards: [{ platform: greenhouse, token: "addepar1" }], tags: [discovered] }  # india=21 blr=0 total=119
-- { company: "Meridial", slug: "meridial", discovered_via: "job-board-aggregator@c8a1e38312fc", boards: [{ platform: greenhouse, token: "agency" }], tags: [discovered] }  # india=51 blr=0 total=827
 - { company: "Agoda", slug: "agoda", discovered_via: "job-board-aggregator@c8a1e38312fc", boards: [{ platform: greenhouse, token: "agoda" }], tags: [discovered] }  # india=16 blr=0 total=328
-- { company: "AiDASH, Inc.", slug: "aidash-inc", discovered_via: "job-board-aggregator@c8a1e38312fc", boards: [{ platform: greenhouse, token: "aidashinc" }], tags: [discovered] }  # india=12 blr=8 total=22
+- { company: "AiDASH", slug: "aidash", discovered_via: "job-board-aggregator@c8a1e38312fc", boards: [{ platform: greenhouse, token: "aidashinc" }], tags: [discovered] }  # india=12 blr=8 total=22
 - { company: "AirTrunk", slug: "airtrunk", discovered_via: "job-board-aggregator@c8a1e38312fc", boards: [{ platform: greenhouse, token: "airtrunk" }], tags: [discovered] }  # india=10 blr=0 total=69
 - { company: "Aiviq - UK", slug: "aiviq-uk", discovered_via: "job-board-aggregator@c8a1e38312fc", boards: [{ platform: greenhouse, token: "aiviq" }], tags: [discovered] }  # india=3 blr=0 total=5
 - { company: "AKKO", slug: "akko", discovered_via: "job-board-aggregator@c8a1e38312fc", boards: [{ platform: greenhouse, token: "akko" }], tags: [discovered] }  # india=4 blr=0 total=8
 - { company: "AlphaGrep Securities", slug: "alphagrep-securities", discovered_via: "job-board-aggregator@c8a1e38312fc", boards: [{ platform: greenhouse, token: "alphagrepsecurities" }], tags: [discovered] }  # india=5 blr=1 total=12
-- { company: "AlphaSense", slug: "alphasense", discovered_via: "job-board-aggregator@c8a1e38312fc", boards: [{ platform: greenhouse, token: "alphasense" }], tags: [discovered] }  # india=26 blr=8 total=165
-- { company: "AlphaSense India", slug: "alphasense-india", discovered_via: "job-board-aggregator@c8a1e38312fc", boards: [{ platform: greenhouse, token: "alphasenseindia" }], tags: [discovered] }  # india=26 blr=8 total=26
+- { company: "AlphaSense", slug: "alphasense", discovered_via: "job-board-aggregator@c8a1e38312fc", boards: [{ platform: greenhouse, token: "alphasense" }, { platform: greenhouse, token: "alphasenseindia" }], tags: [discovered] }  # india=26 blr=8 total=165; greenhouse:alphasenseindia: india=26 blr=8 total=26
 - { company: "Amtech Software", slug: "amtech-software", discovered_via: "job-board-aggregator@c8a1e38312fc", boards: [{ platform: greenhouse, token: "amtechsoftware" }], tags: [discovered] }  # india=10 blr=10 total=13
 - { company: "Anaplan", slug: "anaplan", discovered_via: "job-board-aggregator@c8a1e38312fc", boards: [{ platform: greenhouse, token: "anaplan" }], tags: [discovered] }  # india=34 blr=0 total=133
 - { company: "Anthropic", slug: "anthropic", discovered_via: "job-board-aggregator@c8a1e38312fc", boards: [{ platform: greenhouse, token: "anthropic" }], tags: [discovered] }  # india=7 blr=7 total=634
 - { company: "Apollo.io", slug: "apollo-io", discovered_via: "job-board-aggregator@c8a1e38312fc", boards: [{ platform: greenhouse, token: "apolloio" }], tags: [discovered] }  # india=6 blr=6 total=45
-- { company: "Appian Corporation", slug: "appian-corporation", discovered_via: "job-board-aggregator@c8a1e38312fc", boards: [{ platform: greenhouse, token: "appian" }], tags: [discovered] }  # india=15 blr=0 total=158
+- { company: "Appian", slug: "appian", discovered_via: "job-board-aggregator@c8a1e38312fc", boards: [{ platform: greenhouse, token: "appian" }], tags: [discovered] }  # india=15 blr=0 total=158
 - { company: "AppsFlyer", slug: "appsflyer", discovered_via: "job-board-aggregator@c8a1e38312fc", boards: [{ platform: greenhouse, token: "appsflyer" }], tags: [discovered] }  # india=4 blr=4 total=52
 - { company: "AppViewX", slug: "appviewx", discovered_via: "job-board-aggregator@c8a1e38312fc", boards: [{ platform: greenhouse, token: "appviewx" }], tags: [discovered] }  # india=7 blr=2 total=18
 - { company: "Arcana Analytics", slug: "arcana-analytics", discovered_via: "job-board-aggregator@c8a1e38312fc", boards: [{ platform: greenhouse, token: "arcanaanalytics" }], tags: [discovered] }  # india=29 blr=29 total=29
-- { company: "Arcesium LLC", slug: "arcesium-llc", discovered_via: "job-board-aggregator@c8a1e38312fc", boards: [{ platform: greenhouse, token: "arcesiumllc" }], tags: [discovered] }  # india=16 blr=14 total=44
-- { company: "ArmorCode Inc.", slug: "armorcode-inc", discovered_via: "job-board-aggregator@c8a1e38312fc", boards: [{ platform: greenhouse, token: "armorcode" }], tags: [discovered] }  # india=6 blr=6 total=11
+- { company: "Arcesium", slug: "arcesium", discovered_via: "job-board-aggregator@c8a1e38312fc", boards: [{ platform: greenhouse, token: "arcesiumllc" }], tags: [discovered] }  # india=16 blr=14 total=44
+- { company: "ArmorCode", slug: "armorcode", discovered_via: "job-board-aggregator@c8a1e38312fc", boards: [{ platform: greenhouse, token: "armorcode" }], tags: [discovered] }  # india=6 blr=6 total=11
 - { company: "Inizio Ignite", slug: "inizio-ignite", discovered_via: "job-board-aggregator@c8a1e38312fc", boards: [{ platform: greenhouse, token: "ashfieldadvisory" }], tags: [discovered] }  # india=11 blr=0 total=19
 - { company: "Astera Labs", slug: "astera-labs", discovered_via: "job-board-aggregator@c8a1e38312fc", boards: [{ platform: greenhouse, token: "asteralabs" }], tags: [discovered] }  # india=17 blr=16 total=181
 - { company: "AST SpaceMobile", slug: "ast-spacemobile", discovered_via: "job-board-aggregator@c8a1e38312fc", boards: [{ platform: greenhouse, token: "astspacemobile" }], tags: [discovered] }  # india=16 blr=0 total=274
@@ -109,12 +106,12 @@ companies:
 - { company: "Avathon", slug: "avathon", discovered_via: "job-board-aggregator@c8a1e38312fc", boards: [{ platform: greenhouse, token: "avathon" }], tags: [discovered] }  # india=17 blr=17 total=55
 - { company: "Aviatrix", slug: "aviatrix", discovered_via: "job-board-aggregator@c8a1e38312fc", boards: [{ platform: greenhouse, token: "aviatrix" }], tags: [discovered] }  # india=6 blr=6 total=19
 - { company: "Axi", slug: "axi", discovered_via: "job-board-aggregator@c8a1e38312fc", boards: [{ platform: greenhouse, token: "axicorpfinancialservicesptyltd" }], tags: [discovered] }  # india=15 blr=14 total=31
-- { company: "Azurity Pharmaceuticals - India", slug: "azurity-pharmaceuticals-india", discovered_via: "job-board-aggregator@c8a1e38312fc", boards: [{ platform: greenhouse, token: "azuritypharmaceuticalsindia" }], tags: [discovered] }  # india=5 blr=0 total=5
+- { company: "Azurity Pharmaceuticals", slug: "azurity-pharmaceuticals", discovered_via: "job-board-aggregator@c8a1e38312fc", boards: [{ platform: greenhouse, token: "azuritypharmaceuticalsindia" }], tags: [discovered] }  # india=5 blr=0 total=5
 - { company: "Baya Systems", slug: "baya-systems", discovered_via: "job-board-aggregator@c8a1e38312fc", boards: [{ platform: greenhouse, token: "bayasystems" }], tags: [discovered] }  # india=8 blr=8 total=25
-- { company: "Billtrust India Careers", slug: "billtrust-india-careers", discovered_via: "job-board-aggregator@c8a1e38312fc", boards: [{ platform: greenhouse, token: "billtrust1" }], tags: [discovered] }  # india=7 blr=0 total=7
+- { company: "Billtrust", slug: "billtrust", discovered_via: "job-board-aggregator@c8a1e38312fc", boards: [{ platform: greenhouse, token: "billtrust1" }], tags: [discovered] }  # india=7 blr=0 total=7
 - { company: "BitGo", slug: "bitgo", discovered_via: "job-board-aggregator@c8a1e38312fc", boards: [{ platform: greenhouse, token: "bitgo" }], tags: [discovered] }  # india=12 blr=0 total=60
 - { company: "Bitwarden", slug: "bitwarden", discovered_via: "job-board-aggregator@c8a1e38312fc", boards: [{ platform: greenhouse, token: "bitwarden" }], tags: [discovered] }  # india=16 blr=0 total=40
-- { company: "Black Duck Software, Inc.", slug: "black-duck-software-inc", discovered_via: "job-board-aggregator@c8a1e38312fc", boards: [{ platform: greenhouse, token: "blackduck" }], tags: [discovered] }  # india=5 blr=5 total=42
+- { company: "Black Duck Software", slug: "black-duck-software", discovered_via: "job-board-aggregator@c8a1e38312fc", boards: [{ platform: greenhouse, token: "blackduck" }], tags: [discovered] }  # india=5 blr=5 total=42
 - { company: "Blenheim Chalcot India", slug: "blenheim-chalcot-india", discovered_via: "job-board-aggregator@c8a1e38312fc", boards: [{ platform: greenhouse, token: "blenheimchalcotindia" }], tags: [discovered] }  # india=5 blr=0 total=5
 - { company: "Blink Health", slug: "blink-health", discovered_via: "job-board-aggregator@c8a1e38312fc", boards: [{ platform: greenhouse, token: "blinkhealth" }], tags: [discovered] }  # india=11 blr=0 total=63
 - { company: "Bloomreach", slug: "bloomreach", discovered_via: "job-board-aggregator@c8a1e38312fc", boards: [{ platform: greenhouse, token: "bloomreach" }], tags: [discovered] }  # india=5 blr=0 total=56
@@ -122,30 +119,30 @@ companies:
 - { company: "Brandtech+", slug: "brandtech", discovered_via: "job-board-aggregator@c8a1e38312fc", boards: [{ platform: greenhouse, token: "brandtechplus" }], tags: [discovered] }  # india=3 blr=0 total=16
 - { company: "Britive", slug: "britive", discovered_via: "job-board-aggregator@c8a1e38312fc", boards: [{ platform: greenhouse, token: "britive" }], tags: [discovered] }  # india=8 blr=8 total=14
 - { company: "Acceldata", slug: "acceldata", discovered_via: "job-board-aggregator@c8a1e38312fc", boards: [{ platform: lever, token: "acceldata" }], tags: [discovered] }  # india=16 blr=16 total=41
-- { company: "Aeratechnology", slug: "aeratechnology", discovered_via: "job-board-aggregator@c8a1e38312fc", boards: [{ platform: lever, token: "aeratechnology" }], tags: [discovered] }  # india=6 blr=0 total=20
+- { company: "Aera Technology", slug: "aera-technology", discovered_via: "job-board-aggregator@c8a1e38312fc", boards: [{ platform: lever, token: "aeratechnology" }], tags: [discovered] }  # india=6 blr=0 total=20
 - { company: "Aeva", slug: "aeva", discovered_via: "job-board-aggregator@c8a1e38312fc", boards: [{ platform: lever, token: "aeva" }], tags: [discovered] }  # india=8 blr=8 total=50
 - { company: "Aleph", slug: "aleph", discovered_via: "job-board-aggregator@c8a1e38312fc", boards: [{ platform: lever, token: "aleph" }], tags: [discovered] }  # india=8 blr=0 total=178
-- { company: "Appzen", slug: "appzen", discovered_via: "job-board-aggregator@c8a1e38312fc", boards: [{ platform: lever, token: "appzen" }], tags: [discovered] }  # india=5 blr=0 total=15
+- { company: "AppZen", slug: "appzen", discovered_via: "job-board-aggregator@c8a1e38312fc", boards: [{ platform: lever, token: "appzen" }], tags: [discovered] }  # india=5 blr=0 total=15
 - { company: "Azul", slug: "azul", discovered_via: "job-board-aggregator@c8a1e38312fc", boards: [{ platform: lever, token: "azul" }], tags: [discovered] }  # india=3 blr=3 total=15
 - { company: "Balbix", slug: "balbix", discovered_via: "job-board-aggregator@c8a1e38312fc", boards: [{ platform: lever, token: "balbix" }], tags: [discovered] }  # india=10 blr=1 total=11
-- { company: "Beghouconsulting", slug: "beghouconsulting", discovered_via: "job-board-aggregator@c8a1e38312fc", boards: [{ platform: lever, token: "beghouconsulting" }], tags: [discovered] }  # india=38 blr=11 total=55
-- { company: "Bpmcpa", slug: "bpmcpa", discovered_via: "job-board-aggregator@c8a1e38312fc", boards: [{ platform: lever, token: "bpmcpa" }], tags: [discovered] }  # india=9 blr=9 total=49
+- { company: "Beghou Consulting", slug: "beghou-consulting", discovered_via: "job-board-aggregator@c8a1e38312fc", boards: [{ platform: lever, token: "beghouconsulting" }], tags: [discovered] }  # india=38 blr=11 total=55
+- { company: "BPM", slug: "bpm", discovered_via: "job-board-aggregator@c8a1e38312fc", boards: [{ platform: lever, token: "bpmcpa" }], tags: [discovered] }  # india=9 blr=9 total=49
 - { company: "Brevo", slug: "brevo", discovered_via: "job-board-aggregator@c8a1e38312fc", boards: [{ platform: lever, token: "brevo" }], tags: [discovered] }  # india=4 blr=0 total=19
-- { company: "Brillio 2", slug: "brillio-2", discovered_via: "job-board-aggregator@c8a1e38312fc", boards: [{ platform: lever, token: "brillio-2" }], tags: [discovered] }  # india=164 blr=131 total=212
-- { company: "Cagents", slug: "cagents", discovered_via: "job-board-aggregator@c8a1e38312fc", boards: [{ platform: lever, token: "cagents" }], tags: [discovered] }  # india=5 blr=0 total=96
-- { company: "Cambiumnetworks", slug: "cambiumnetworks", discovered_via: "job-board-aggregator@c8a1e38312fc", boards: [{ platform: lever, token: "cambiumnetworks" }], tags: [discovered] }  # india=4 blr=4 total=4
-- { company: "Cargo Partner", slug: "cargo-partner", discovered_via: "job-board-aggregator@c8a1e38312fc", boards: [{ platform: lever, token: "cargo-partner" }], tags: [discovered] }  # india=18 blr=1 total=80
+- { company: "Brillio", slug: "brillio", discovered_via: "job-board-aggregator@c8a1e38312fc", boards: [{ platform: lever, token: "brillio-2" }], tags: [discovered] }  # india=164 blr=131 total=212
+- { company: "CAI (Commissioning Agents)", slug: "cai-commissioning-agents", discovered_via: "job-board-aggregator@c8a1e38312fc", boards: [{ platform: lever, token: "cagents" }], tags: [discovered] }  # india=5 blr=0 total=96
+- { company: "Cambium Networks", slug: "cambium-networks", discovered_via: "job-board-aggregator@c8a1e38312fc", boards: [{ platform: lever, token: "cambiumnetworks" }], tags: [discovered] }  # india=4 blr=4 total=4
+- { company: "cargo-partner", slug: "cargo-partner", discovered_via: "job-board-aggregator@c8a1e38312fc", boards: [{ platform: lever, token: "cargo-partner" }], tags: [discovered] }  # india=18 blr=1 total=80
 - { company: "Cin7", slug: "cin7", discovered_via: "job-board-aggregator@c8a1e38312fc", boards: [{ platform: lever, token: "cin7" }], tags: [discovered] }  # india=11 blr=0 total=17
-- { company: "Clovirtualfashion", slug: "clovirtualfashion", discovered_via: "job-board-aggregator@c8a1e38312fc", boards: [{ platform: lever, token: "clovirtualfashion" }], tags: [discovered] }  # india=4 blr=4 total=43
-- { company: "Coupa", slug: "coupa", discovered_via: "job-board-aggregator@c8a1e38312fc", boards: [{ platform: lever, token: "coupa" }], tags: [discovered] }  # india=11 blr=7 total=42
+- { company: "CLO Virtual Fashion", slug: "clo-virtual-fashion", discovered_via: "job-board-aggregator@c8a1e38312fc", boards: [{ platform: lever, token: "clovirtualfashion" }], tags: [discovered] }  # india=4 blr=4 total=43
+- { company: "Coupa Software", slug: "coupa-software", discovered_via: "job-board-aggregator@c8a1e38312fc", boards: [{ platform: lever, token: "coupa" }], tags: [discovered] }  # india=11 blr=7 total=42
 - { company: "Cprime", slug: "cprime", discovered_via: "job-board-aggregator@c8a1e38312fc", boards: [{ platform: lever, token: "cprime" }], tags: [discovered] }  # india=4 blr=0 total=7
-- { company: "Crypto", slug: "crypto", discovered_via: "job-board-aggregator@c8a1e38312fc", boards: [{ platform: lever, token: "crypto" }], tags: [discovered] }  # india=3 blr=3 total=94
+- { company: "Crypto.com", slug: "crypto-com", discovered_via: "job-board-aggregator@c8a1e38312fc", boards: [{ platform: lever, token: "crypto" }], tags: [discovered] }  # india=3 blr=3 total=94
 - { company: "Cyara", slug: "cyara", discovered_via: "job-board-aggregator@c8a1e38312fc", boards: [{ platform: lever, token: "cyara" }], tags: [discovered] }  # india=6 blr=0 total=11
 - { company: "Cyderes", slug: "cyderes", discovered_via: "job-board-aggregator@c8a1e38312fc", boards: [{ platform: lever, token: "cyderes" }], tags: [discovered] }  # india=6 blr=6 total=8
-- { company: "Dexcarehealth", slug: "dexcarehealth", discovered_via: "job-board-aggregator@c8a1e38312fc", boards: [{ platform: lever, token: "dexcarehealth" }], tags: [discovered] }  # india=4 blr=4 total=4
-- { company: "Dnb", slug: "dnb", discovered_via: "job-board-aggregator@c8a1e38312fc", boards: [{ platform: lever, token: "dnb" }], tags: [discovered] }  # india=20 blr=1 total=93
+- { company: "DexCare", slug: "dexcare", discovered_via: "job-board-aggregator@c8a1e38312fc", boards: [{ platform: lever, token: "dexcarehealth" }], tags: [discovered] }  # india=4 blr=4 total=4
+- { company: "Dun & Bradstreet", slug: "dun-bradstreet", discovered_via: "job-board-aggregator@c8a1e38312fc", boards: [{ platform: lever, token: "dnb" }], tags: [discovered] }  # india=20 blr=1 total=93
 - { company: "Doxel", slug: "doxel", discovered_via: "job-board-aggregator@c8a1e38312fc", boards: [{ platform: lever, token: "doxel" }], tags: [discovered] }  # india=3 blr=3 total=15
 - { company: "Dozee", slug: "dozee", discovered_via: "job-board-aggregator@c8a1e38312fc", boards: [{ platform: lever, token: "dozee" }], tags: [discovered] }  # india=24 blr=14 total=32
 - { company: "Drivetrain", slug: "drivetrain", discovered_via: "job-board-aggregator@c8a1e38312fc", boards: [{ platform: lever, token: "drivetrain" }], tags: [discovered] }  # india=24 blr=0 total=37
 - { company: "Egen", slug: "egen", discovered_via: "job-board-aggregator@c8a1e38312fc", boards: [{ platform: lever, token: "egen" }], tags: [discovered] }  # india=5 blr=0 total=22
-- { company: "Elfbeauty", slug: "elfbeauty", discovered_via: "job-board-aggregator@c8a1e38312fc", boards: [{ platform: lever, token: "elfbeauty" }], tags: [discovered] }  # india=5 blr=0 total=62
+- { company: "e.l.f. Beauty", slug: "e-l-f-beauty", discovered_via: "job-board-aggregator@c8a1e38312fc", boards: [{ platform: lever, token: "elfbeauty" }], tags: [discovered] }  # india=5 blr=0 total=62
