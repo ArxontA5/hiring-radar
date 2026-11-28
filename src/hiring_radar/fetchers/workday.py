@@ -30,6 +30,10 @@ BACKOFF_BASE_S = 5.0  # waits 5, 10, 20, 40, 80 s on repeated 429s
 # Per-board time budget. Past it the board fails for the day rather than storing a partial list,
 # which would read as jobs closing; the next day's run picks it up (`new` compares all earlier days).
 BOARD_BUDGET_S = 420.0
+# Budget for all Workday boards in one process (one daily run): boards left when it is spent are
+# skipped for the day, so throttling can't push the run past the Actions job timeout.
+RUN_BUDGET_S = 1500.0
+_run_started: float | None = None
 TOKEN_RE = re.compile(r"^(?P<tenant>[\w-]+)\.(?P<wd>wd\d+)/(?P<site>[\w-]+)$")
 POSTED_RE = re.compile(r"posted\s+(today|yesterday|(\d+)\+?\s+days?\s+ago)", re.I)
 
@@ -154,8 +158,13 @@ def normalize(board: Board, job: dict[str, Any], now: datetime) -> Posting | Non
 
 def fetch(client: httpx.Client, board: Board) -> list[Posting]:
     url = _api_url(board.token)
+    global _run_started
     now = datetime.now(timezone.utc)
     started = time.monotonic()
+    if _run_started is None:
+        _run_started = started
+    elif started - _run_started > RUN_BUDGET_S:
+        raise TimeoutError(f"workday run budget ({RUN_BUDGET_S:.0f}s) spent; skipped today")
     first = _post(client, url, {}, 0)
     has_country, india = india_facet(first.get("facets"))
     if india is not None:

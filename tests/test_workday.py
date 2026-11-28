@@ -26,6 +26,13 @@ def _job(i: int, loc: str = "Bengaluru, India") -> dict:
 def no_sleep(monkeypatch) -> None:
     monkeypatch.setattr(workday, "PAGE_DELAY_S", 0)
     monkeypatch.setattr(workday, "BACKOFF_BASE_S", 0)
+    monkeypatch.setattr(workday, "_run_started", None)
+
+
+def test_run_budget_skips_remaining_boards(monkeypatch) -> None:
+    monkeypatch.setattr(workday, "_run_started", -1e9)  # budget long spent
+    with pytest.raises(TimeoutError, match="run budget"):
+        workday.fetch(httpx.Client(transport=httpx.MockTransport(lambda r: httpx.Response(500))), _board())
 
 
 def _board() -> Board:
