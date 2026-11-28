@@ -1,2 +1,4 @@
 # Boards rejected during discovery review: one `platform:token` per line.
 # They are never proposed again.
+greenhouse:agency  # Meridial: freelance AI-trainer expert marketplace (Invisible), not an employer hiring staff
+ashby:bullpen-talent  # Bullpen Talent: staffing/recruiting firm placing contractors with US clients
