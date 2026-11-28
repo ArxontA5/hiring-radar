@@ -22,6 +22,7 @@ from .companies import load_boards, slugify
 from .fetchers import FETCHERS, BoardNotFound
 from .geo import is_bangalore, is_india, location_text
 from .http import redact, request_with_retry
+from .match import OPEN_WORLD, Job, remote_open_to_india
 from .models import Board
 
 UPSTREAM_REPO = "Riley-Dorrington/job-board-aggregator"
@@ -31,6 +32,10 @@ UPSTREAM_LISTS = {
     "ashby": "data/ashby_companies.json",
 }
 MIN_INDIA_POSTINGS = 3
+# Boards without India postings still qualify with this many remote postings that say they are open
+# worldwide/APAC/Asia (design §15): remote foreign jobs open to India. A bare "Remote" does not count:
+# US companies use it for US-only remote, and it would flood the review.
+MIN_REMOTE_OPEN_POSTINGS = 3
 # How long a verdict stands before the board is checked again.
 RECHECK_AFTER = {
     "no_india": timedelta(days=90),  # companies open India offices
@@ -40,7 +45,7 @@ RECHECK_AFTER = {
 }
 CHECKED_FIELDS = [
     "platform", "token", "status", "company_guess", "india_postings", "bangalore_postings",
-    "total_postings", "checked_at", "discovered_via", "error", "flags",
+    "total_postings", "checked_at", "discovered_via", "error", "flags", "remote_open_postings",
 ]
 DISCOVERED_MARKER = "# --- Discovered: pending review (open board lists) ---"
 
@@ -82,6 +87,7 @@ class CheckResult:
     discovered_via: str = ""
     error: str = ""
     flags: str = ""  # ';'-joined keys of FLAG_HELP
+    remote_open_postings: int = 0
 
 
 def review_flags(postings, token: str, company: str) -> list[str]:
@@ -175,6 +181,8 @@ def is_due(row: dict | None, now: datetime) -> bool:
     """Never checked, or the previous verdict has expired. Accepted boards are never re-queued."""
     if row is None:
         return True
+    if row.get("status") == "no_india" and row.get("remote_open_postings", "") == "":
+        return True  # judged before remote-open boards qualified: check once more
     window = RECHECK_AFTER.get(row.get("status", ""))
     if window is None:
         return False
@@ -214,6 +222,16 @@ def guess_company(platform: str, token: str, names: list[str]) -> str:
     return token.replace("-", " ").replace("_", " ").strip().title()
 
 
+def is_remote_open(posting) -> bool:
+    """Remote, not in India, and explicitly open to the world/APAC/Asia (no country restriction)."""
+    loc = location_text(posting)
+    if is_india(loc) or not OPEN_WORLD.search(loc):
+        return False
+    job = Job(posting_key="", company="", title=posting.title or "", url="", location=loc,
+              workplace_type=posting.workplace_type or "", description=posting.description_text or "")
+    return remote_open_to_india(job)
+
+
 def check_board(client: httpx.Client, platform: str, token: str, discovered_via: str) -> CheckResult:
     now = datetime.now(timezone.utc).isoformat(timespec="seconds")
     board = Board(company=token, company_slug=token, platform=platform, token=token)
@@ -227,9 +245,10 @@ def check_board(client: httpx.Client, platform: str, token: str, discovered_via:
     texts = [location_text(p) for p in postings]
     india = sum(1 for t in texts if is_india(t))
     blr = sum(1 for t in texts if is_bangalore(t))
+    remote_open = sum(1 for p in postings if is_remote_open(p))
     if not postings:
         status = "empty"
-    elif india >= MIN_INDIA_POSTINGS:
+    elif india >= MIN_INDIA_POSTINGS or remote_open >= MIN_REMOTE_OPEN_POSTINGS:
         status = "accepted"
     else:
         status = "no_india"
@@ -241,6 +260,7 @@ def check_board(client: httpx.Client, platform: str, token: str, discovered_via:
         india_postings=india,
         bangalore_postings=blr,
         total_postings=len(postings),
+        remote_open_postings=remote_open,
         **base,
     )
 
@@ -295,16 +315,18 @@ def propose_entries(
             flags.append("possible-duplicate")
         names.add(name)
         r["flags"] = ";".join(flags)
+        remote_only = int(r["india_postings"] or 0) < MIN_INDIA_POSTINGS
         slug = slugify(r["company_guess"]) or slugify(r["token"])
         if slug in used_slugs:
             slug = slugify(f"{r['company_guess']}-{r['platform']}-{r['token']}")
         used_slugs.add(slug)
         lines.append(
             "- { company: %s, slug: %s, discovered_via: %s, boards: [{ platform: %s, token: %s }], "
-            "tags: [discovered] }  # india=%s blr=%s total=%s%s"
+            "tags: [%s] }  # india=%s blr=%s remote_open=%s total=%s%s"
             % (
                 json.dumps(r["company_guess"]), json.dumps(slug), json.dumps(r["discovered_via"]),
-                r["platform"], json.dumps(r["token"]), r["india_postings"], r["bangalore_postings"],
+                r["platform"], json.dumps(r["token"]), "discovered, remote" if remote_only else "discovered",
+                r["india_postings"], r["bangalore_postings"], r.get("remote_open_postings") or 0,
                 r["total_postings"], f" REVIEW: {', '.join(flags)}" if flags else "",
             )
         )
@@ -323,7 +345,7 @@ def pr_body(new_rows: list[dict], upstream_tag: str, stats: dict) -> str:
     rows = sorted(new_rows, key=lambda r: (not flags_of(r), -int(r["india_postings"])))  # flagged first
     table = "\n".join(
         f"| {r['company_guess']} | `{r['platform']}:{r['token']}` | {r['india_postings']} | "
-        f"{r['bangalore_postings']} | {r['total_postings']} | {' '.join(f'`{f}`' for f in flags_of(r))} |"
+        f"{r['bangalore_postings']} | {r.get('remote_open_postings') or 0} | {r['total_postings']} | {' '.join(f'`{f}`' for f in flags_of(r))} |"
         for r in rows
     )
     flagged = sum(1 for r in rows if flags_of(r))
@@ -337,14 +359,16 @@ def pr_body(new_rows: list[dict], upstream_tag: str, stats: dict) -> str:
         flag_note = "No board was flagged by the staffing, gig, mass-posting or duplicate checks.\n\n"
     return (
         f"Automated discovery from [{UPSTREAM_REPO}](https://github.com/{UPSTREAM_REPO}) (`{upstream_tag}`).\n\n"
-        f"Proposes **{len(rows)}** boards with at least {MIN_INDIA_POSTINGS} India postings.\n\n"
+        f"Proposes **{len(rows)}** boards with at least {MIN_INDIA_POSTINGS} India postings or "
+        f"{MIN_REMOTE_OPEN_POSTINGS} remote postings open worldwide/APAC (tagged `remote`).\n\n"
         f"{flag_note}"
         "Review before merging:\n"
         "- fix company names guessed from board tokens\n"
         "- merge duplicates (one company, several boards) into a single entry\n"
         "- to reject a board, delete its line here **and** add `platform:token` to "
         "`data/discovery_blocklist.txt` so it isn't proposed again\n\n"
-        "| company (guess) | board | India | Bengaluru | total | flags |\n|---|---|---|---|---|---|\n"
+        "| company (guess) | board | India | Bengaluru | remote-open | total | flags |\n"
+        "|---|---|---|---|---|---|---|\n"
         f"{table}\n\n"
         f"Run stats: `{json.dumps(stats)}`\n"
     )

@@ -41,6 +41,10 @@ BOARDS = {
     "indiaco": _lever(["Bengaluru, India", "Bangalore, Karnataka", "Pune", "Remote - US"]),
     "usco": _lever(["New York", "Indianapolis, Indiana", "Remote - US"]),  # 'Indiana' must not count
     "emptyco": [],
+    # no India office, but remote roles open worldwide/APAC: remote foreign jobs open to India
+    "remoteco": _lever(["Remote - Worldwide", "Remote, APAC", "Anywhere", "Remote - US"]),
+    # bare "Remote" is how US companies say US-remote: not enough on its own
+    "bareremote": _lever(["Remote", "Remote", "Remote", "San Francisco"]),
 }
 
 
@@ -74,14 +78,16 @@ def test_parse_board_list_dedupes_and_sorts() -> None:
      ("not_found", 179, False), ("accepted", 999, False)],
 )
 def test_recheck_windows(status: str, age_days: int, due: bool) -> None:
-    row = {"status": status, "checked_at": (NOW - timedelta(days=age_days)).isoformat()}
+    row = {"status": status, "checked_at": (NOW - timedelta(days=age_days)).isoformat(),
+           "remote_open_postings": "0"}
     assert is_due(row, NOW) is due
     assert is_due(None, NOW)
 
 
 def test_plan_skips_known_blocked_and_recent_and_respects_budget() -> None:
     up = Upstream(sha="abc", boards={"lever": ["a", "b", "c", "known", "blocked", "recent"]})
-    checked = {("lever", "recent"): {"status": "no_india", "checked_at": NOW.isoformat()}}
+    checked = {("lever", "recent"): {"status": "no_india", "checked_at": NOW.isoformat(),
+                                     "remote_open_postings": "0"}}
     plan = plan_checks(up, {("lever", "known")}, {("lever", "blocked")}, checked, 2, NOW)
     assert plan == {"lever": ["a", "b"]}
 
@@ -96,6 +102,28 @@ def test_check_board_classifies() -> None:
     assert res["emptyco"].status == "empty"
     assert res["gone"].status == "not_found"
     assert res["flaky"].status == "error" and "ValueError" in res["flaky"].error
+
+
+def test_remote_open_boards_qualify_and_old_verdicts_are_rechecked() -> None:
+    with _client_factory()() as client:
+        remote = check_board(client, "lever", "remoteco", "x")
+        bare = check_board(client, "lever", "bareremote", "x")
+    assert remote.status == "accepted" and remote.india_postings == 0 and remote.remote_open_postings == 3
+    assert bare.status == "no_india" and bare.remote_open_postings == 0
+    # judged under the India-only rule (no remote_open_postings column yet): check once more
+    assert is_due({"status": "no_india", "checked_at": NOW.isoformat()}, NOW)
+
+
+def test_remote_only_board_is_proposed_with_remote_tag(tmp_path: Path) -> None:
+    companies = tmp_path / "companies.yaml"
+    companies.write_text(SEEDS, encoding="utf-8")
+    up = Upstream(sha="abcdef1234567890", boards={"lever": ["remoteco"]})
+    discover(companies, tmp_path / "state", tmp_path / "none.txt", budget_per_platform=5, write_companies=True,
+             delay_s=0, client_factory=_client_factory(), upstream=up, now=NOW)
+    board = {b.token: b for b in load_boards(companies)}["remoteco"]
+    assert board.tags == ["discovered", "remote"]
+    body = (tmp_path / "state" / "discovery" / "pr_body.md").read_text(encoding="utf-8")
+    assert "remote-open" in body and "| 0 | 0 | 3 | 4 |" in body
 
 
 def test_discover_end_to_end_proposes_and_resumes(tmp_path: Path) -> None:
