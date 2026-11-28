@@ -2,9 +2,10 @@
 # Every board below was verified live on 2026-11-27 with >= 2 India postings.
 # Add companies via PR: one entry per company, one or more boards.
 # Optional per-company or per-board `discovered_via:` overrides the default below.
-#   platform: greenhouse | lever | ashby | himalayas | jobicy | remoteok | remotive
+#   platform: greenhouse | lever | ashby | workday | himalayas | jobicy | remoteok | remotive
 #   token:    board token from the careers URL
-#             (boards.greenhouse.io/<token>, jobs.lever.co/<token>, jobs.ashbyhq.com/<token>)
+#             (boards.greenhouse.io/<token>, jobs.lever.co/<token>, jobs.ashbyhq.com/<token>,
+#              <tenant>.wdN.myworkdayjobs.com/<site> -> workday token `<tenant>.wdN/<site>`)
 
 defaults:
   discovered_via: probe-2026-11-27   # provenance for every board below unless overridden
@@ -46,6 +47,20 @@ companies:
 - { company: Samsara, boards: [{ platform: greenhouse, token: samsara }], tags: [global, iot] }
 - { company: Figma, boards: [{ platform: greenhouse, token: figma }], tags: [global, design] }
 - { company: Notion, boards: [{ platform: ashby, token: notion }], tags: [global, saas] }
+
+# --- Workday career sites: global companies' India centres (GCCs), India jobs only (added 2026-11-28).
+# Workday throttles hard; a company missed one day is collected the next. ---
+- { company: Salesforce, discovered_via: manual, boards: [{ platform: workday, token: "salesforce.wd12/External_Career_Site" }], tags: [gcc, saas] }
+- { company: State Street, discovered_via: manual, boards: [{ platform: workday, token: "statestreet.wd1/Global" }], tags: [gcc, finance] }
+- { company: Analog Devices, discovered_via: manual, boards: [{ platform: workday, token: "analogdevices.wd1/External" }], tags: [gcc, semiconductors] }
+- { company: Target, discovered_via: manual, boards: [{ platform: workday, token: "target.wd5/targetcareers" }], tags: [gcc, retail] }
+- { company: Adobe, discovered_via: manual, boards: [{ platform: workday, token: "adobe.wd5/external_experienced" }], tags: [gcc, saas] }
+- { company: Thomson Reuters, discovered_via: manual, boards: [{ platform: workday, token: "thomsonreuters.wd5/External_Career_Site" }], tags: [gcc, media] }
+- { company: CrowdStrike, discovered_via: manual, boards: [{ platform: workday, token: "crowdstrike.wd5/crowdstrikecareers" }], tags: [gcc, security] }
+- { company: athenahealth, discovered_via: manual, boards: [{ platform: workday, token: "athenahealth.wd1/External" }], tags: [gcc, healthtech] }
+- { company: Workday, discovered_via: manual, boards: [{ platform: workday, token: "workday.wd5/Workday" }], tags: [gcc, saas] }
+- { company: Boeing, discovered_via: manual, boards: [{ platform: workday, token: "boeing.wd1/EXTERNAL_CAREERS" }], tags: [gcc, aerospace] }
+- { company: Ciena, discovered_via: manual, boards: [{ platform: workday, token: "ciena.wd5/Careers" }], tags: [gcc, networking] }
 
 # --- Remote job boards: many companies each; credited and linked back per their API terms (added 2026-11-28) ---
 - { company: Himalayas, slug: himalayas, discovered_via: manual, boards: [{ platform: himalayas, token: "country=India" }], tags: [aggregator, remote] }

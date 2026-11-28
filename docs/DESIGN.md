@@ -383,3 +383,12 @@ The owner's goal comes first: a daily alert of **new jobs they can act on**. The
   - Mercor's and Outlier's own task marketplaces have no public API, so they are not scraped.
 - **Gig domain filter:** a title that matches only the gig role must also name a profile `gig_domains` word (coding, Python, SQL, data and so on). The marketplaces post hundreds of language, medicine and voice projects.
 - **Next steps:** discovery should also accept boards that post remote-global jobs, not only India jobs. Then Workday for the GCCs.
+
+## 16. Workday career sites (GCCs)
+
+Added 2026-11-28. Many global companies' India centres (GCCs) hire through Workday, which none of the Greenhouse, Lever or Ashby boards cover. The fetcher (`fetchers/workday.py`) reads the public JSON behind `<tenant>.wdN.myworkdayjobs.com/<site>`. The board token is `<tenant>.wdN/<site>`.
+
+- **India only.** The first request reads the site's facets. The fetcher selects the country value "India" and pages through only those jobs, 20 per page. Sites without a country facet (NVIDIA, Intel, PayPal) fall back to the Indian values of a city-level location facet. Multi-location jobs whose first location is abroad are kept and labelled "X (+ India, N locations)".
+- **No descriptions.** Descriptions cost one request per job, so matching uses titles and locations only.
+- **Throttling.** Workday throttles per client IP across all tenants. In the first live probe (35 sites from a residential IP), about half of all requests got a 429 even when spaced seconds apart, and 10 sites were refused for the whole of their ~160 s of retries. Requests are 2 s apart, 429s are retried 5 times with backoff starting at 5 s, and each board has a 7-minute budget. Past the budget the board fails for the day instead of storing a partial list, which would read as jobs closing. "New" compares against all earlier days, so a missed day only delays jobs; it never re-announces them.
+- **Seed list.** It holds only sites verified live with India jobs (11 on 2026-11-28). Add more by hand: the upstream discovery lists don't include Workday.
