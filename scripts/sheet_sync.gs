@@ -206,6 +206,9 @@ function json_(obj) {
 }
 
 // ------------------------------------------------------------------ dashboard
+// Layout v2 (2026-11-28, after a PDF check of v1): headline numbers on top; left = action queue and
+// follow-ups (links shown as "open"); right = funnel table and skills chart; bottom = daily chart.
+// Helper tables live in hidden columns S:AB so nothing spills over the visible panels.
 
 /** Builds (or rebuilds) the Dashboard tab. Everything on it is formulas, so it updates by itself. */
 function buildDashboard() {
@@ -218,85 +221,111 @@ function buildDashboard() {
   const c = h => M + '$' + letter_(h) + '$2:$' + letter_(h);  // whole data column, e.g. Matches!$A$2:$A
   const L = h => letter_(h);                                 // column letter inside QUERY strings
   const data = M + 'A2:' + String.fromCharCode(64 + HEADERS.length);
-  const title = (cell, text) => d.getRange(cell).setValue(text).setFontWeight('bold').setFontSize(12);
-  const head = (range, values) => d.getRange(range).setValues([values]).setFontWeight('bold').setBackground('#e8eaed');
-
-  d.getRange('A1').setValue('Hiring Radar dashboard').setFontWeight('bold').setFontSize(16);
-  d.getRange('A2').setValue('Live formulas over the Matches tab. Rebuild: run buildDashboard in Apps Script.')
-    .setFontColor('#5f6368');
-  [['A', 90], ['B', 330], ['C', 160], ['D', 110], ['E', 95], ['F', 260], ['G', 30]].forEach(([col, w]) =>
-    d.setColumnWidth(col.charCodeAt(0) - 64, w));
-
-  // 1. Action queue: best unreviewed open jobs.
-  title('A4', '1. Action queue: top unreviewed open jobs');
-  head('A5:F5', ['Score', 'Title', 'Company', 'Segment', 'Pay', 'Link']);
-  d.getRange('A6').setFormula(
-    `=IFERROR(QUERY(${data}, "select ${L('Score')}, ${L('Title')}, ${L('Company')}, ${L('Segment')}, ${L('Pay')}, ` +
-    `${L('URL')} where ${L('Status')} = 'new' and ${L('Closed')} is null order by ${L('Score')} desc limit 15", 0),` +
-    ` "Nothing new to review")`);
-
-  // 3. Follow-ups: applied/interviewing with no change for FOLLOW_UP_DAYS, or the job has closed.
-  title('A23', `3. Follow-ups due: applied/interviewing, no change in ${FOLLOW_UP_DAYS}+ days or job closed`);
-  head('A24:F24', ['Status', 'Title', 'Company', 'Since', 'Closed', 'Link']);
-  d.getRange('A25').setFormula(
-    `=IFERROR(QUERY(${data}, "select ${L('Status')}, ${L('Title')}, ${L('Company')}, ${L('Status date')}, ` +
-    `${L('Closed')}, ${L('URL')} where (${L('Status')} = 'applied' or ${L('Status')} = 'interviewing') and ` +
-    `(${L('Status date')} < date '"&TEXT(TODAY()-${FOLLOW_UP_DAYS},"yyyy-mm-dd")&"' or ${L('Closed')} is not null) ` +
-    `order by ${L('Status date')} asc limit 20", 0), "No follow-ups due")`);
-  d.getRange('D25:E45').setNumberFormat('yyyy-mm-dd');
-
-  // 2. Funnel: where applications leak.
+  const grey = '#5f6368';
+  const section = (a1, text) => d.getRange(a1).setValue(text).setFontWeight('bold').setFontSize(12);
+  const head = (a1, values) => d.getRange(a1).setValues([values]).setFontWeight('bold').setBackground('#e8eaed');
   const st = c('Status');
-  title('I4', '2. Application funnel');
-  head('I5:K5', ['Stage', 'Jobs', 'Conversion']);
-  d.getRange('I6:J11').setValues([
-    ['To review (open)', `=COUNTIFS(${st},"new",${c('Closed')},"")`],
-    ['Reviewed', `=COUNTIFS(${st},"<>new",${st},"<>")`],
+  const followUp = `((${st}="applied")+(${st}="interviewing"))*` +
+    `((((${c('Status date')}<TODAY()-${FOLLOW_UP_DAYS})*(${c('Status date')}<>""))+(${c('Closed')}<>""))>0)`;
+
+  // Column grid: A-F left panels, G gap, H-J right panels, S:AB hidden helpers.
+  [[1, 55], [2, 330], [3, 170], [4, 105], [5, 100], [6, 60], [7, 24], [8, 150], [9, 80], [10, 110]]
+    .forEach(([col, w]) => d.setColumnWidth(col, w));
+  d.getRange('A:J').setVerticalAlignment('middle');
+  d.getRange('B:C').setWrapStrategy(SpreadsheetApp.WrapStrategy.CLIP);
+
+  d.getRange('A1').setValue('Hiring Radar').setFontWeight('bold').setFontSize(18);
+  d.getRange('C1').setFormula(`="Open matches: "&COUNTIFS(${c('Closed')},"",${c('Key')},"<>")&` +
+    `"  ·  last run "&TEXT(MAX(${c('Last seen')}),"d mmm")`).setFontColor(grey);
+
+  // Headline numbers.
+  const kpis = [
+    ['To review', `=COUNTIFS(${st},"new",${c('Closed')},"")`],
     ['Applied', `=SUM(COUNTIF(${st},{"applied","interviewing","offer","rejected"}))`],
     ['Interviews', `=SUM(COUNTIF(${st},{"interviewing","offer"}))`],
     ['Offers', `=COUNTIF(${st},"offer")`],
+    ['Follow-ups due', `=SUMPRODUCT(${followUp})`],
+    ['New, latest run', `=COUNTIFS(${c('First seen')},MAX(${c('First seen')}),${c('Closed')},"")`],
+  ];
+  const kpiCols = [2, 3, 4, 5, 8, 9];  // B C D E H I
+  kpis.forEach(([label, f], i) => {
+    d.getRange(3, kpiCols[i]).setValue(label).setFontColor(grey).setFontSize(9);
+    d.getRange(4, kpiCols[i]).setFormula(f).setFontSize(20).setFontWeight('bold').setHorizontalAlignment('left');
+  });
+  d.getRange('A3:J4').setBackground('#f1f3f4');
+  d.setRowHeight(4, 40);
+
+  // Left 1: action queue.
+  section('A6', '1. Action queue: best unreviewed open jobs');
+  head('A7:F7', ['Score', 'Title', 'Company', 'Segment', 'Pay', 'Link']);
+  const open = `where ${L('Status')} = 'new' and ${L('Closed')} is null order by ${L('Score')} desc limit 15`;
+  d.getRange('A8').setFormula(`=IFERROR(QUERY(${data}, "select ${L('Score')}, ${L('Title')}, ${L('Company')}, ` +
+    `${L('Segment')}, ${L('Pay')} ${open}", 0), "Nothing new to review")`);
+  d.getRange('F8').setFormula(
+    `=IFERROR(ARRAYFORMULA(HYPERLINK(QUERY(${data}, "select ${L('URL')} ${open}", 0), "open ↗")), "")`);
+
+  // Left 2: follow-ups.
+  section('A25', `2. Follow-ups: applied/interviewing, unchanged ${FOLLOW_UP_DAYS}+ days, or job closed`);
+  head('A26:F26', ['Status', 'Title', 'Company', 'Since', 'Closed', 'Link']);
+  const due = `where (${L('Status')} = 'applied' or ${L('Status')} = 'interviewing') and ` +
+    `(${L('Status date')} < date '"&TEXT(TODAY()-${FOLLOW_UP_DAYS},"yyyy-mm-dd")&"' or ${L('Closed')} is not null) ` +
+    `order by ${L('Status date')} asc limit 15`;
+  d.getRange('A27').setFormula(`=IFERROR(QUERY(${data}, "select ${L('Status')}, ${L('Title')}, ${L('Company')}, ` +
+    `${L('Status date')}, ${L('Closed')} ${due}", 0), "No follow-ups due")`);
+  d.getRange('F27').setFormula(
+    `=IFERROR(ARRAYFORMULA(HYPERLINK(QUERY(${data}, "select ${L('URL')} ${due}", 0), "open ↗")), "")`);
+  d.getRange('D27:E42').setNumberFormat('d mmm');
+
+  // Right 1: funnel table. A chart of mostly zeros said nothing; the conversions are the point.
+  section('H6', '3. Funnel');
+  head('H7:J7', ['Stage', 'Jobs', 'Conversion']);
+  d.getRange('H8:I12').setValues([
+    ['Reviewed', `=COUNTIFS(${st},"<>new",${st},"<>")`],
+    ['Applied', '=C4'],
+    ['Interviews', '=D4'],
+    ['Offers', '=E4'],
     ['Not interested', `=COUNTIF(${st},"not interested")`],
   ]);
-  d.getRange('K8:K10').setFormulas([['=IF(J7=0,"",J8/J7)'], ['=IF(J8=0,"",J9/J8)'], ['=IF(J9=0,"",J10/J9)']])
-    .setNumberFormat('0%');
-  d.getRange('L8:L10').setValues([['of reviewed'], ['of applied'], ['of interviews']]).setFontColor('#5f6368');
-  d.setColumnWidth(9, 130);
-  d.insertChart(d.newChart().setChartType(Charts.ChartType.BAR).addRange(d.getRange('I7:J10'))
-    .setPosition(13, 9, 0, 0).setOption('title', 'Reviewed → applied → interviews → offers')
-    .setOption('legend', {position: 'none'}).setOption('width', 460).setOption('height', 230).build());
+  d.getRange('J9:J11').setFormulas([['=IF(I8=0,"–",I9/I8)'], ['=IF(I9=0,"–",I10/I9)'], ['=IF(I10=0,"–",I11/I10)']])
+    .setNumberFormat('0%').setHorizontalAlignment('right');
+  d.getRange('H13').setValue('applied ÷ reviewed · interviews ÷ applied · offers ÷ interviews')
+    .setFontColor(grey).setFontSize(8);
 
-  // 4. Skills in demand among open matches (raw counts in hidden columns, sorted copy shown).
-  title('I27', '4. Your skills: how many open matches ask for each');
-  head('I28:J28', ['Skill', 'Open matches']);
-  const raw0 = 6;  // hidden helper table at S6:U
-  d.getRange(raw0, 19, SKILLS.length, 3).setValues(SKILLS.map(([label, re], i) => [label,
-    `=SUMPRODUCT(REGEXMATCH(${c('Skills')}&"", U${raw0 + i})*(${c('Closed')}="")*(${c('Key')}<>""))`, re]));
-  d.getRange('I29').setFormula(`=SORT(S${raw0}:T${raw0 + SKILLS.length - 1}, 2, FALSE)`);
-  d.hideColumns(19, 3);
+  // Right 2: skills chart, from a sorted helper table hidden in S:W.
+  section('H15', '4. Your skills in open matches');
+  d.getRange('S1:U1').setValues([['skill', 'open matches', 'regex']]);
+  d.getRange(2, 19, SKILLS.length, 3).setValues(SKILLS.map(([label, re], i) => [label,
+    `=SUMPRODUCT(REGEXMATCH(${c('Skills')}&"", U${2 + i})*(${c('Closed')}="")*(${c('Key')}<>""))`, re]));
+  d.getRange('V1:W1').setValues([['skill', 'open matches']]);
+  d.getRange('V2').setFormula(`=SORT(S2:T${1 + SKILLS.length}, 2, FALSE)`);
   d.insertChart(d.newChart().setChartType(Charts.ChartType.BAR)
-    .addRange(d.getRange(`I29:J${28 + SKILLS.length}`)).setPosition(27, 12, 0, 0)
-    .setOption('title', 'Skills in open matches').setOption('legend', {position: 'none'})
-    .setOption('width', 460).setOption('height', 520).build());
+    .addRange(d.getRange(`V1:W${1 + SKILLS.length}`)).setNumHeaders(1).setPosition(16, 8, 0, 0)
+    .setOption('legend', {position: 'none'}).setOption('colors', ['#4285f4'])
+    .setOption('chartArea', {left: 150, top: 10, width: '60%', height: '92%'})
+    .setOption('width', 360).setOption('height', 560).build());
 
-  // 6. New matches per day by segment, last 30 days.
-  title('A50', '6. New matches per day (first seen), last 30 days');
+  // Bottom: new matches per day, helper table hidden in Y:AB. The first sync day loaded the whole
+  // backlog, so it is left out: it would flatten every other day.
+  section('A45', '5. New matches per day, last 30 days (first backlog day excluded)');
   const segs = ['india', 'remote-global', 'gig'];
-  head('A51:D51', ['Date'].concat(segs));
-  d.getRange('A52').setFormula('=SEQUENCE(30, 1, TODAY()-29)');
-  d.getRange('A52:A81').setNumberFormat('dd mmm');
+  const segCols = ['Z', 'AA', 'AB'];
+  d.getRange('Y1:AB1').setValues([['day'].concat(segs)]);
+  d.getRange('Y2').setFormula('=SEQUENCE(30, 1, TODAY()-29)');
+  d.getRange('Y2:Y31').setNumberFormat('d mmm');
   const rows = [];
   for (let i = 0; i < 30; i++) {
-    const r = 52 + i;
-    rows.push(segs.map((_, j) => {
-      const col = String.fromCharCode(66 + j);
-      return `=COUNTIFS(${c('First seen')},$A${r},${c('Segment')},${col}$51)`;
-    }));
+    const r = 2 + i;
+    rows.push(segCols.map(col =>
+      `=IF($Y${r}=MIN(${c('First seen')}),0,COUNTIFS(${c('First seen')},$Y${r},${c('Segment')},${col}$1))`));
   }
-  d.getRange('B52:D81').setFormulas(rows);
-  d.insertChart(d.newChart().setChartType(Charts.ChartType.LINE).addRange(d.getRange('A51:D81'))
-    .setNumHeaders(1).setPosition(50, 6, 0, 0).setOption('title', 'New matches per day')
-    .setOption('width', 620).setOption('height', 300).build());
+  d.getRange('Z2:AB31').setFormulas(rows);
+  d.insertChart(d.newChart().setChartType(Charts.ChartType.COLUMN).addRange(d.getRange('Y1:AB31'))
+    .setNumHeaders(1).setPosition(46, 1, 0, 0).setOption('isStacked', true)
+    .setOption('colors', ['#34a853', '#4285f4', '#fbbc04']).setOption('legend', {position: 'top'})
+    .setOption('width', 820).setOption('height', 280).build());
 
-  d.setFrozenRows(2);
+  d.hideColumns(19, 10);  // S:AB helpers
+  d.setFrozenRows(4);
+  d.setHiddenGridlines(true);
   ss.setActiveSheet(d);
 }
