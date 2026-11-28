@@ -15,8 +15,11 @@ from hiring_radar.discovery import (
     load_checked,
     parse_board_list,
     plan_checks,
+    pr_body,
+    review_flags,
 )
 from hiring_radar.geo import is_bangalore, is_india
+from hiring_radar.models import Posting
 
 NOW = datetime(2026, 11, 28, tzinfo=timezone.utc)
 
@@ -130,3 +133,56 @@ def test_blocklist_parsing(tmp_path: Path) -> None:
     f = tmp_path / "b.txt"
     f.write_text("# header\nlever:Foo\n\ngreenhouse:bar # note\nnonsense\n", encoding="utf-8")
     assert load_blocklist(f) == {("lever", "foo"), ("greenhouse", "bar")}
+
+
+def _p(title: str, desc: str = "") -> Posting:
+    return Posting(platform="lever", board_token="t", company_slug="t", native_id=title, title=title, url="u",
+                   description_text=desc)
+
+
+def test_review_flags() -> None:
+    staffing = [_p(f"Engineer {i}", "We are hiring for our client, a US bank. Contract-to-hire.") for i in range(4)]
+    assert review_flags(staffing + [_p("x")] * 2, "acme", "Acme") == ["staffing-text"]
+    assert review_flags([_p("Engineer")] * 5, "bullpen-talent", "Bullpen Talent") == ["staffing-name"]
+    gig = [_p(f"AI Trainer - Physics {i}") for i in range(5)] + [_p("Freelance Annotator"), _p("Engineer")]
+    assert review_flags(gig, "agency", "Meridial") == ["gig"]
+    assert review_flags([_p(f"Role {i}") for i in range(1000)], "big", "Big") == ["mass-posting"]
+    # boilerplate on a product company's board, and too few hits, stay quiet
+    product = [_p(f"Engineer {i}", "Our clients include banks. No recruitment agencies, please.") for i in range(9)]
+    assert review_flags(product + [_p("Rater", "for our client")] * 2, "coupa", "Coupa") == []
+    assert review_flags([], "x", "X") == []
+
+
+def test_flags_reach_checked_csv_yaml_and_pr_body(tmp_path: Path) -> None:
+    companies = tmp_path / "companies.yaml"
+    companies.write_text(SEEDS, encoding="utf-8")
+    BOARDS["acmeco"] = [
+        {"id": f"s{i}", "text": f"Engineer {i}", "categories": {"location": "Bengaluru, India"},
+         "descriptionPlain": "Hiring for our client, contract-to-hire."}
+        for i in range(4)
+    ]
+    BOARDS["known2"] = _lever(["Bengaluru, India"] * 3)
+    try:
+        up = Upstream(sha="abcdef1234567890", boards={"lever": ["indiaco", "acmeco", "known2"]})
+        # a second board whose guessed name equals an existing company is a possible duplicate
+        companies.write_text(SEEDS.replace("company: Known,", "company: Known2,"), encoding="utf-8")
+        stats = discover(companies, tmp_path / "state", tmp_path / "none.txt", budget_per_platform=5,
+                         write_companies=True, delay_s=0, client_factory=_client_factory(), upstream=up, now=NOW)
+    finally:
+        del BOARDS["acmeco"], BOARDS["known2"]
+    assert stats["proposed"] == 3
+    checked = load_checked(tmp_path / "state" / "discovery" / "checked.csv")
+    assert checked[("lever", "acmeco")]["flags"] == "staffing-text"
+    assert checked[("lever", "indiaco")]["flags"] == ""
+    text = companies.read_text(encoding="utf-8")
+    assert "REVIEW: staffing-text" in text and "REVIEW: possible-duplicate" in text
+    body = (tmp_path / "state" / "discovery" / "pr_body.md").read_text(encoding="utf-8")
+    assert "**2 flagged for a closer look**" in body and "`staffing-text`:" in body
+    table = body.split("|---|---|---|---|---|---|")[1]
+    assert table.index("acmeco") < table.index("indiaco")  # flagged rows first
+
+
+def test_pr_body_without_flags() -> None:
+    row = {"company_guess": "A", "platform": "lever", "token": "a", "india_postings": 3,
+           "bangalore_postings": 1, "total_postings": 5}
+    assert "No board was flagged" in pr_body([row], "x@y", {})

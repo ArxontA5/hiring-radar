@@ -9,6 +9,7 @@ workflow can open a review PR. Nothing reaches the collector without a human mer
 import csv
 import json
 import os
+import re
 import threading
 import time
 from dataclasses import asdict, dataclass, field
@@ -39,9 +40,33 @@ RECHECK_AFTER = {
 }
 CHECKED_FIELDS = [
     "platform", "token", "status", "company_guess", "india_postings", "bangalore_postings",
-    "total_postings", "checked_at", "discovered_via", "error",
+    "total_postings", "checked_at", "discovered_via", "error", "flags",
 ]
 DISCOVERED_MARKER = "# --- Discovered: pending review (open board lists) ---"
+
+# Review flags (design §4.1): hints for the human reviewer, never automatic rejections. Tuned on the
+# first sweep's review (2026-11-28), where a staffing firm, a freelance AI-trainer marketplace and a
+# ghost-posting board passed the India filter.
+STAFFING_TEXT = re.compile(
+    r"\b(?:for (?:one of )?our clients?|on behalf of (?:our|a|the) client|hiring for (?:a|our) client|"
+    r"our client(?:,| is)|staffing (?:firm|agency|company|services)|recruitment (?:firm|consultancy)|"
+    r"contract[- ]to[- ]hire|third[- ]party payroll|placement (?:agency|services)|manpower (?:supply|services))",
+    re.I,
+)
+STAFFING_NAME = re.compile(r"staffing|recruit|manpower|workforce|placement|talent|consultan", re.I)
+GIG_TITLE = re.compile(
+    r"\b(?:freelanc\w*|hourly|gig|ai (?:trainer|tutor)|annotat\w*|rater|evaluator|transcri\w*)\b", re.I
+)
+FLAG_SHARE = 0.3  # share of a board's postings showing the pattern
+MIN_FLAG_HITS = 3
+MASS_POSTING_AT = 1000  # open postings; compare with company size (BJAK: 1,581 for ~250-500 staff)
+FLAG_HELP = {
+    "staffing-text": 'descriptions read like a staffing firm ("for our client", contract-to-hire, payroll)',
+    "staffing-name": "name or board token looks like a recruiter or staffing firm",
+    "gig": "titles look like freelance or gig work (AI trainer, annotator, hourly)",
+    "mass-posting": f"{MASS_POSTING_AT}+ open postings: compare with company size (ghost or evergreen posts?)",
+    "possible-duplicate": "same name as a company already listed: merge the boards into one entry",
+}
 
 
 @dataclass
@@ -56,6 +81,28 @@ class CheckResult:
     checked_at: str = ""
     discovered_via: str = ""
     error: str = ""
+    flags: str = ""  # ';'-joined keys of FLAG_HELP
+
+
+def review_flags(postings, token: str, company: str) -> list[str]:
+    """Signals that a board may not be a direct employer. Hints only; a human decides."""
+    n = len(postings)
+    if not n:
+        return []
+
+    def widespread(hits: int) -> bool:
+        return hits >= MIN_FLAG_HITS and hits / n >= FLAG_SHARE
+
+    flags = []
+    if widespread(sum(1 for p in postings if STAFFING_TEXT.search(p.description_text or ""))):
+        flags.append("staffing-text")
+    if STAFFING_NAME.search(f"{token} {company}"):
+        flags.append("staffing-name")
+    if widespread(sum(1 for p in postings if GIG_TITLE.search(p.title or ""))):
+        flags.append("gig")
+    if n >= MASS_POSTING_AT:
+        flags.append("mass-posting")
+    return flags
 
 
 @dataclass
@@ -186,9 +233,11 @@ def check_board(client: httpx.Client, platform: str, token: str, discovered_via:
         status = "accepted"
     else:
         status = "no_india"
+    company = guess_company(platform, token, [p.company_name for p in postings[:5]])
     return CheckResult(
         status=status,
-        company_guess=guess_company(platform, token, [p.company_name for p in postings[:5]]),
+        company_guess=company,
+        flags=";".join(review_flags(postings, token, company)) if status == "accepted" else "",
         india_postings=india,
         bangalore_postings=blr,
         total_postings=len(postings),
@@ -230,6 +279,7 @@ def propose_entries(
     existing = load_boards(companies_path)
     known = {(b.platform, b.token.lower()) for b in existing}
     used_slugs = {b.company_slug for b in existing}
+    names = {b.company.strip().lower() for b in existing}
     new_rows = [
         r for key, r in sorted(checked.items())
         if r["status"] == "accepted" and key not in known and key not in blocked
@@ -237,18 +287,25 @@ def propose_entries(
     if not new_rows:
         return []
     lines = []
+    new_rows = [dict(r) for r in new_rows]  # flags below are for this proposal, not checked.csv
     for r in new_rows:
+        flags = [f for f in (r.get("flags") or "").split(";") if f]
+        name = r["company_guess"].strip().lower()
+        if name in names:
+            flags.append("possible-duplicate")
+        names.add(name)
+        r["flags"] = ";".join(flags)
         slug = slugify(r["company_guess"]) or slugify(r["token"])
         if slug in used_slugs:
             slug = slugify(f"{r['company_guess']}-{r['platform']}-{r['token']}")
         used_slugs.add(slug)
         lines.append(
             "- { company: %s, slug: %s, discovered_via: %s, boards: [{ platform: %s, token: %s }], "
-            "tags: [discovered] }  # india=%s blr=%s total=%s"
+            "tags: [discovered] }  # india=%s blr=%s total=%s%s"
             % (
                 json.dumps(r["company_guess"]), json.dumps(slug), json.dumps(r["discovered_via"]),
                 r["platform"], json.dumps(r["token"]), r["india_postings"], r["bangalore_postings"],
-                r["total_postings"],
+                r["total_postings"], f" REVIEW: {', '.join(flags)}" if flags else "",
             )
         )
     text = companies_path.read_text(encoding="utf-8").rstrip("\n") + "\n"
@@ -260,20 +317,34 @@ def propose_entries(
 
 
 def pr_body(new_rows: list[dict], upstream_tag: str, stats: dict) -> str:
-    rows = sorted(new_rows, key=lambda r: -int(r["india_postings"]))
+    def flags_of(r: dict) -> list[str]:
+        return [f for f in (r.get("flags") or "").split(";") if f]
+
+    rows = sorted(new_rows, key=lambda r: (not flags_of(r), -int(r["india_postings"])))  # flagged first
     table = "\n".join(
         f"| {r['company_guess']} | `{r['platform']}:{r['token']}` | {r['india_postings']} | "
-        f"{r['bangalore_postings']} | {r['total_postings']} |"
+        f"{r['bangalore_postings']} | {r['total_postings']} | {' '.join(f'`{f}`' for f in flags_of(r))} |"
         for r in rows
     )
+    flagged = sum(1 for r in rows if flags_of(r))
+    if flagged:
+        seen = sorted({f for r in rows for f in flags_of(r)})
+        flag_note = (
+            f"**{flagged} flagged for a closer look** (listed first). Flags are hints, not verdicts:\n"
+            + "".join(f"- `{f}`: {FLAG_HELP.get(f, f)}\n" for f in seen) + "\n"
+        )
+    else:
+        flag_note = "No board was flagged by the staffing, gig, mass-posting or duplicate checks.\n\n"
     return (
         f"Automated discovery from [{UPSTREAM_REPO}](https://github.com/{UPSTREAM_REPO}) (`{upstream_tag}`).\n\n"
-        f"Proposes **{len(rows)}** boards with at least {MIN_INDIA_POSTINGS} India postings. Review before merging:\n"
+        f"Proposes **{len(rows)}** boards with at least {MIN_INDIA_POSTINGS} India postings.\n\n"
+        f"{flag_note}"
+        "Review before merging:\n"
         "- fix company names guessed from board tokens\n"
         "- merge duplicates (one company, several boards) into a single entry\n"
         "- to reject a board, delete its line here **and** add `platform:token` to "
         "`data/discovery_blocklist.txt` so it isn't proposed again\n\n"
-        "| company (guess) | board | India | Bengaluru | total |\n|---|---|---|---|---|\n"
+        "| company (guess) | board | India | Bengaluru | total | flags |\n|---|---|---|---|---|---|\n"
         f"{table}\n\n"
         f"Run stats: `{json.dumps(stats)}`\n"
     )
