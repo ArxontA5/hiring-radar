@@ -26,6 +26,7 @@ def rows(matches: list[Match]) -> list[dict]:
             "pay": m.pay,
             "why": "; ".join(m.reasons),
             "url": m.job.url,
+            "skills": ", ".join(m.skills),  # full list, for the dashboard's skills-in-demand panel
         }
         for m in matches
     ]

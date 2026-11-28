@@ -401,3 +401,14 @@ Added 2026-11-28. The Telegram digest shows each job once, and the sheet is wher
 - **Feedback.** Any status other than `new` (interested, applied, interviewing, offer, rejected, not interested) keeps that job out of later Telegram digests. The script returns those keys in its reply.
 - **Safety.** Text that starts with `=`, `+`, `-` or `@` is written as plain text, so a scraped title can't become a formula. If the sheet sync fails, it logs a warning and the digest still goes out. Logs show counts only.
 - **Secrets.** `SHEET_WEBHOOK_URL`, `SHEET_SECRET` and `SHEET_URL` (the link in the digest). While they are unset, the step is skipped.
+
+### 17.1 Dashboard tab
+
+`buildDashboard()` in the Apps Script builds a Dashboard tab made only of formulas over the Matches tab, so it updates as the daily sync adds rows. It has five panels:
+1. **Action queue:** the top 15 open jobs still marked `new`, by score.
+2. **Funnel:** reviewed → applied → interviews → offers, with the conversion at each step.
+3. **Follow-ups due:** applied or interviewing jobs whose status hasn't changed for 10+ days, or whose job has closed. This relies on `Status date`, which the `onEdit` simple trigger stamps whenever Status is changed by hand.
+4. **Skills in demand:** for each profile skill, how many open matches mention it. It counts a hidden `Skills` column holding every matched skill, because the Why text lists only the first 6.
+5. **New matches per day**, by segment, over the last 30 days.
+
+The columns Status date, URL and Skills are appended after Key, so rows written by the first version keep their positions. The first sync day (2026-11-28) loaded the whole backlog, so it shows as a spike in panel 5.

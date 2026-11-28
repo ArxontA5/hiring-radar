@@ -12,14 +12,15 @@ from hiring_radar.sheet import rows, sync
 def _match(key: str = "lever:acme:1") -> Match:
     job = Job(posting_key=key, company="Acme", title="Backend Engineer", url="https://x/1",
               location="Bengaluru, India | Bangalore")
-    return Match(job=job, score=62, segments=["india"], reasons=["role: backend", "skills: python"], pay="₹20L")
+    return Match(job=job, score=62, segments=["india"], reasons=["role: backend", "skills: python"], pay="₹20L",
+                 skills=["python", "kafka"])
 
 
 def test_rows_are_flat_and_list_every_location() -> None:
     (r,) = rows([_match()])
     assert r == {"key": "lever:acme:1", "segment": "india", "score": 62, "title": "Backend Engineer",
                  "company": "Acme", "location": "Bengaluru, India | Bangalore", "pay": "₹20L",
-                 "why": "role: backend; skills: python", "url": "https://x/1"}
+                 "why": "role: backend; skills: python", "url": "https://x/1", "skills": "python, kafka"}
 
 
 def test_sync_follows_apps_script_redirect_and_returns_suppressed() -> None:

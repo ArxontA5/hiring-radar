@@ -216,6 +216,7 @@ class Match:
     segments: list[str]
     reasons: list[str]
     pay: str = ""
+    skills: list[str] = field(default_factory=list)  # every profile skill found (reasons show 6)
 
 
 def score(job: Job, profile: dict) -> Match | None:
@@ -268,7 +269,8 @@ def score(job: Job, profile: dict) -> Match | None:
         pts += 5
     if "gig" in segs and "gig" in roles:
         pts += 10
-    return Match(job=job, score=max(0, min(100, pts)), segments=segs, reasons=reasons, pay=pay)
+    return Match(job=job, score=max(0, min(100, pts)), segments=segs, reasons=reasons, pay=pay,
+                 skills=skills)
 
 
 def _fmt_pay(job: Job) -> str:
