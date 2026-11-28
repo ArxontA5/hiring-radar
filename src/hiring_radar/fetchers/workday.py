@@ -34,6 +34,11 @@ BOARD_BUDGET_S = 420.0
 # skipped for the day, so throttling can't push the run past the Actions job timeout.
 RUN_BUDGET_S = 1500.0
 _run_started: float | None = None
+# Circuit breaker: after this many boards in a row fail on 429s, Workday is blocking this IP for now;
+# skip the rest of today's Workday boards at once instead of spending the budget on retries.
+# (2026-11-28: a second run within an hour lost 8 boards x 2.5-5 min each to 429s.)
+THROTTLED_BOARDS_TO_STOP = 2
+_throttled_in_a_row = 0
 TOKEN_RE = re.compile(r"^(?P<tenant>[\w-]+)\.(?P<wd>wd\d+)/(?P<site>[\w-]+)$")
 POSTED_RE = re.compile(r"posted\s+(today|yesterday|(\d+)\+?\s+days?\s+ago)", re.I)
 
@@ -157,14 +162,27 @@ def normalize(board: Board, job: dict[str, Any], now: datetime) -> Posting | Non
 
 
 def fetch(client: httpx.Client, board: Board) -> list[Posting]:
-    url = _api_url(board.token)
-    global _run_started
-    now = datetime.now(timezone.utc)
+    global _run_started, _throttled_in_a_row
     started = time.monotonic()
     if _run_started is None:
         _run_started = started
     elif started - _run_started > RUN_BUDGET_S:
         raise TimeoutError(f"workday run budget ({RUN_BUDGET_S:.0f}s) spent; skipped today")
+    if _throttled_in_a_row >= THROTTLED_BOARDS_TO_STOP:
+        raise TimeoutError(f"workday throttled {_throttled_in_a_row} boards in a row; skipped today")
+    try:
+        postings = _fetch_board(client, board, started)
+    except httpx.HTTPStatusError as exc:
+        if exc.response is not None and exc.response.status_code == 429:
+            _throttled_in_a_row += 1
+        raise
+    _throttled_in_a_row = 0
+    return postings
+
+
+def _fetch_board(client: httpx.Client, board: Board, started: float) -> list[Posting]:
+    url = _api_url(board.token)
+    now = datetime.now(timezone.utc)
     first = _post(client, url, {}, 0)
     has_country, india = india_facet(first.get("facets"))
     if india is not None:

@@ -27,6 +27,24 @@ def no_sleep(monkeypatch) -> None:
     monkeypatch.setattr(workday, "PAGE_DELAY_S", 0)
     monkeypatch.setattr(workday, "BACKOFF_BASE_S", 0)
     monkeypatch.setattr(workday, "_run_started", None)
+    monkeypatch.setattr(workday, "_throttled_in_a_row", 0)
+
+
+def test_circuit_breaker_stops_after_two_throttled_boards(monkeypatch) -> None:
+    monkeypatch.setattr(workday, "MAX_ATTEMPTS", 1)
+    calls = {"n": 0}
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        calls["n"] += 1
+        return httpx.Response(429, text="busy")
+
+    client = httpx.Client(transport=httpx.MockTransport(handler))
+    for _ in range(2):
+        with pytest.raises(httpx.HTTPStatusError):
+            workday.fetch(client, _board())
+    with pytest.raises(TimeoutError, match="throttled 2 boards"):
+        workday.fetch(client, _board())
+    assert calls["n"] == 2  # the third board never hit the network
 
 
 def test_run_budget_skips_remaining_boards(monkeypatch) -> None:

@@ -15,10 +15,10 @@ def _match(key: str = "lever:acme:1") -> Match:
     return Match(job=job, score=62, segments=["india"], reasons=["role: backend", "skills: python"], pay="₹20L")
 
 
-def test_rows_are_flat_and_use_first_location() -> None:
+def test_rows_are_flat_and_list_every_location() -> None:
     (r,) = rows([_match()])
     assert r == {"key": "lever:acme:1", "segment": "india", "score": 62, "title": "Backend Engineer",
-                 "company": "Acme", "location": "Bengaluru, India", "pay": "₹20L",
+                 "company": "Acme", "location": "Bengaluru, India | Bangalore", "pay": "₹20L",
                  "why": "role: backend; skills: python", "url": "https://x/1"}
 
 

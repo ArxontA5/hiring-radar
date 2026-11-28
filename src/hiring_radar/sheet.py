@@ -20,7 +20,9 @@ def rows(matches: list[Match]) -> list[dict]:
             "score": m.score,
             "title": m.job.title,
             "company": m.job.company,
-            "location": m.job.location.split(" | ")[0],
+            # all locations: the one that qualified a job is often not the first
+            # (Meridial: "United States of America | Worldwide - Remote")
+            "location": " | ".join(dict.fromkeys(x for x in m.job.location.split(" | ") if x))[:120],
             "pay": m.pay,
             "why": "; ".join(m.reasons),
             "url": m.job.url,
