@@ -51,6 +51,10 @@ jobs:
           PROFILE_YAML: ${{ secrets.PROFILE_YAML }}
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          # private Google Sheet tracker (scripts/sheet_sync.gs); skipped while unset
+          SHEET_WEBHOOK_URL: ${{ secrets.SHEET_WEBHOOK_URL }}
+          SHEET_SECRET: ${{ secrets.SHEET_SECRET }}
+          SHEET_URL: ${{ secrets.SHEET_URL }}
         run: |
           if [ -n "$PROFILE_YAML" ]; then printf '%s\n' "$PROFILE_YAML" > profile.yaml; fi
           hiring-radar matches --state state --notify

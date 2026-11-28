@@ -83,10 +83,11 @@ SEGMENT_TITLES = {"india": "🇮🇳 India (Bengaluru / remote)", "remote-global
                   "gig": "🧩 Gigs & contract"}
 
 
-def digest(matches: list[Match], run_date: date, per_segment: int = 8) -> list[str]:
+def digest(matches: list[Match], run_date: date, per_segment: int = 8, sheet_url: str = "") -> list[str]:
     """Telegram messages (each under the size limit): best matches grouped by segment."""
+    footer = f"📋 All matches: {sheet_url}" if sheet_url else ""
     if not matches:
-        return [f"🎯 Hiring Radar {run_date}: no new matches today."]
+        return [f"🎯 Hiring Radar {run_date}: no new matches today." + (f"\n{footer}" if footer else "")]
     by_seg: dict[str, list[Match]] = defaultdict(list)
     for m in matches:
         by_seg["gig" if "gig" in m.segments else m.segments[0]].append(m)
@@ -106,6 +107,8 @@ def digest(matches: list[Match], run_date: date, per_segment: int = 8) -> list[s
         if len(items) > per_segment:
             lines.append(f"…and {len(items) - per_segment} more")
         blocks.append("\n".join(lines))
+    if footer:
+        blocks.append(f"\n{footer}")
     messages, cur = [], ""
     for b in blocks:
         if cur and len(cur) + len(b) + 1 > TELEGRAM_LIMIT:

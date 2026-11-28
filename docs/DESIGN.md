@@ -392,3 +392,12 @@ Added 2026-11-28. Many global companies' India centres (GCCs) hire through Workd
 - **No descriptions.** Descriptions cost one request per job, so matching uses titles and locations only.
 - **Throttling.** Workday throttles per client IP across all tenants. In the first live probe (35 sites from a residential IP), about half of all requests got a 429 even when spaced seconds apart, and 10 sites were refused for the whole of their ~160 s of retries. Requests are 2 s apart, 429s are retried 5 times with backoff starting at 5 s, and each board has a 7-minute budget. Past the budget the board fails for the day instead of storing a partial list, which would read as jobs closing. "New" compares against all earlier days, so a missed day only delays jobs; it never re-announces them.
 - **Seed list.** It holds only sites verified live with India jobs (11 on 2026-11-28). Add more by hand: the upstream discovery lists don't include Workday.
+
+## 17. Google Sheet tracker
+
+Added 2026-11-28. The Telegram digest shows each job once, and the sheet is where you go back to it. It is a private Google Sheet in the user's own Drive, with an Apps Script web app (`scripts/sheet_sync.gs`) that the daily run POSTs to, authenticated by a shared secret.
+
+- **What the run sends.** Every open match (the backlog, not only today's new ones) goes to the sheet. New jobs are appended with Status `new`. Existing rows get Last seen, score and pay refreshed, and Status and Notes are never overwritten. Rows that stop appearing get a `Closed` date, which clears if the job comes back; a board that failed for a day can briefly close its jobs.
+- **Feedback.** Any status other than `new` (interested, applied, interviewing, offer, rejected, not interested) keeps that job out of later Telegram digests. The script returns those keys in its reply.
+- **Safety.** Text that starts with `=`, `+`, `-` or `@` is written as plain text, so a scraped title can't become a formula. If the sheet sync fails, it logs a warning and the digest still goes out. Logs show counts only.
+- **Secrets.** `SHEET_WEBHOOK_URL`, `SHEET_SECRET` and `SHEET_URL` (the link in the digest). While they are unset, the step is skipped.

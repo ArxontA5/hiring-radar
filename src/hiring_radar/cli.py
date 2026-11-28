@@ -108,6 +108,21 @@ def cmd_matches(args: argparse.Namespace) -> int:
     run_date = date.fromisoformat(args.date) if args.date else date.today()
     profile = load_profile(args.profile)
     matches = matches_for(args.state, run_date, args.companies, profile, include_backlog=args.backlog)
+    sheet_url, sheet_secret = os.getenv("SHEET_WEBHOOK_URL"), os.getenv("SHEET_SECRET")
+    if sheet_url and sheet_secret:
+        from .sheet import sync
+
+        try:  # the sheet tracks every open match, so it gets the backlog, not just today's new ones
+            open_matches = matches if args.backlog else matches_for(
+                args.state, run_date, args.companies, profile, include_backlog=True)
+            reply = sync(sheet_url, sheet_secret, run_date.isoformat(), open_matches)
+            skip = set(reply.get("suppress") or [])
+            before = len(matches)
+            matches = [m for m in matches if m.job.posting_key not in skip]
+            print(f"sheet: +{reply.get('added')} updated {reply.get('updated')} closed {reply.get('closed')}; "
+                  f"{before - len(matches)} marked jobs left out of the digest")
+        except Exception as exc:  # the sheet is a convenience; never lose the digest over it
+            print(f"[warn] sheet sync failed: {redact(f'{type(exc).__name__}: {exc}')[:200]}")
     counts: dict[str, int] = {}
     for m in matches:
         seg = "gig" if "gig" in m.segments else m.segments[0]
@@ -120,7 +135,7 @@ def cmd_matches(args: argparse.Namespace) -> int:
             print(f"[{m.score:3}] {j.title} | {j.company} | {j.location.split(' | ')[0]} | {m.pay} | "
                   f"{'; '.join(m.reasons)}\n      {j.url}")
     if args.notify:
-        for msg in digest(matches, run_date, per_segment=args.per_segment):
+        for msg in digest(matches, run_date, per_segment=args.per_segment, sheet_url=os.getenv("SHEET_URL", "")):
             _notify(msg, silent=False)
     return 0
 
