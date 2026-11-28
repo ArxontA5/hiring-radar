@@ -106,6 +106,37 @@ All three are public JSON APIs with no authentication.
 2. LastRound AI ATS directory on datahub.io (CC BY 4.0; credit it in the README).
 3. A hand-curated list of Indian startups and global companies with Bangalore engineering centres.
 
+### 4.1 Discovery pipeline (from open board lists)
+
+**Primary input:** [`Riley-Dorrington/job-board-aggregator`](https://github.com/Riley-Dorrington/job-board-aggregator) (MIT, updated daily) publishes the board lists it crawls:
+
+| List | Boards (2026-11-28) | Already in our seeds |
+|---|---|---|
+| `data/greenhouse_companies.json` | 8,333 | 19 / 20 |
+| `data/lever_companies.json` | 4,368 | 7 / 8 |
+| `data/ashby_companies.json` | 3,161 | 4 / 5 |
+| `data/workday_companies.json` | 11,944 (`tenant\|wdN\|site`) | n/a (no Workday fetcher yet) |
+
+**Flow (`hiring-radar discover`, weekly workflow):**
+1. Download the lists and keep the upstream commit SHA (stored as `discovered_via`, e.g. `job-board-aggregator@<sha>`).
+2. Drop boards already in `companies.yaml` or already rejected (`data/discovery/rejected.csv`, so they are not re-checked every week).
+3. Check each candidate politely with the normal fetcher (≤1 request/second per host, sequential per platform), spreading the 27.8k boards over several weekly runs with a resumable cursor (`data/discovery/cursor.json`).
+4. Keep a board if **≥ 3 postings normalize to an Indian location**. Record `india_postings`, `bangalore_postings`, `total_postings`, `checked_at`.
+5. Write `data/discovery/candidates.csv` and open **one PR** adding the accepted boards to `companies.yaml` with `discovered_via` set. A human reviews it (company name, de-duplication, tags) before merging. Nothing is added silently.
+
+**Workday** joins discovery once the native fetcher exists (`POST {tenant}.wdN.myworkdayjobs.com/wday/cxs/{tenant}/{site}/jobs`, checked live against NVIDIA on 2026-11-27).
+
+### 4.2 Provenance tags
+
+Every row records where it came from, so live data, backfilled data and discovered boards are never mixed silently:
+
+| Field | Where | Values |
+|---|---|---|
+| `source` | `observations` | `live` (our collector) · `backfill:open-jobs-data` (§5.5) |
+| `discovered_via` | `companies.yaml` → `board_runs` | `manual` · `probe-2026-11-27` · `job-board-aggregator@<sha>` |
+
+Metrics default to `source = 'live'`. Backfill rows are opted into explicitly and drawn in a different style on the dashboard ("reconstructed from open-jobs-data").
+
 **Validator job (weekly):** confirms each board returns HTTP 200. A board is marked `dead` after 3 consecutive weekly 404s. It also flags `india_presence` automatically if any posting normalizes to an Indian city. Boards with zero India postings for 90 days are dropped from the India-focused aggregates (but kept in the raw data).
 
 **Discovery helper (CLI):** given a company careers URL, follow redirects and embedded iframes to find `boards.greenhouse.io/<token>`, `jobs.lever.co/<token>`, or `jobs.ashbyhq.com/<board>`, then open a PR to add the board.
@@ -168,6 +199,21 @@ A run is keyed by `run_id` (UTC date + attempt). Re-running a day replaces that 
 Some companies close and repost the same role to bump it up the listings. `fingerprint = sha1(company_slug | normalized_title | city | seniority)`. An `opened` event whose fingerprint matches a posting closed within the last 30 days is tagged `repost=true`. Reposts are excluded from "new demand" metrics and counted separately (itself an interesting signal).
 
 ---
+
+### 5.5 Backfill from open-jobs-data history
+
+[`ConorsCode/open-jobs-data`](https://github.com/ConorsCode/open-jobs-data) commits a daily `data/jobs.csv` snapshot. Its git history holds **116 daily snapshots from 2026-08-03**: 37,642 postings across 378 companies today, of which 1,503 are in India and 925 in Bangalore.
+
+**Import (`hiring-radar backfill open-jobs-data`, one-off, re-runnable):**
+1. Walk `git log -- data/jobs.csv` and read one snapshot per UTC day (the last commit of that day).
+2. Keep only companies that map to a board in `companies.yaml`, using `(platform, jobId)` → our `native_id`. Companies that don't map are listed in `reports/backfill_unmapped.csv`.
+3. Write them as `observations/<date>.parquet` rows with `source = 'backfill:open-jobs-data'` for dates **before** our first live run (2026-11-27). Live data always wins; days we collected ourselves are never overwritten.
+4. The diff engine (§5.2) then derives opened, closed and reopened events across the whole period, with the same guards (a company dropping to zero is quarantined, not mass-closed).
+
+**Rules:**
+- The upstream code is MIT, but the posting data belongs to the employers. We use backfill rows to compute metrics and never republish them as raw rows in the public dataset.
+- Credit open-jobs-data in the README and on the dashboard.
+- Its schema has no descriptions, so backfilled postings get enrichment from titles only.
 
 ## 6. Enrichment
 
@@ -273,23 +319,27 @@ hiring-radar/
 
 ## 12. Milestones
 
-| # | Scope | Done when |
-|---|---|---|
-| M1 | Fetchers (GH/Lever/Ashby) + canonical model + DuckDB store + 30 seed companies | Daily run stores snapshots; fetcher tests pass |
-| M2 | Diff engine + lifecycle events + run summary | State-machine tests pass; 7 days of clean events |
-| M3 | Enrichment (city, role, seniority, skills) + 200-posting eval | Precision/recall table in README |
-| M4 | Metrics + Kaplan–Meier + static dashboard + first public dataset release | Dashboard live on Pages |
-| M5 | Discovery CLI, scale to 300+ companies, weekly digest | 4 consecutive weekly releases |
-| M6 (opt.) | SmartRecruiters/Workable fetchers, read API, LLM title classifier | |
+| # | Scope | Done when | Status |
+|---|---|---|---|
+| M1 | Fetchers (GH/Lever/Ashby), canonical model, Parquet store, 33 seed companies, daily workflow, run log, board health | Daily run stores snapshots; tests pass | ✅ 2026-11-27 |
+| M1b | Provenance tags: `source` on observations, `discovered_via` on boards (§4.2) | Columns present from the second live day on | ✅ 2026-11-28 |
+| **M2** | **Discovery** (§4.1): aggregator lists → India check → `candidates.csv` → review PR; native **Workday** fetcher | First discovery PR merged; 150+ India boards tracked | Next |
+| M3 | Diff engine + lifecycle events (§5.2) **+ backfill import** from open-jobs-data (§5.5) | State-machine tests pass; events back to 2026-08-03 for mapped companies | |
+| M4 | Enrichment (city, role, seniority, skills) + 200-posting eval | Precision/recall table in README | |
+| M5 | Metrics + Kaplan–Meier + Evidence.dev dashboard + first public dataset release | Dashboard live on Pages | |
+| M6 | Scale to 300+ boards, weekly digest, storage move off git (HF/R2) | 4 consecutive weekly releases | |
+| M7 (opt.) | SmartRecruiters/Workable fetchers, read API, LLM title classifier | | |
 
-The history is the product, so **start the daily cron at M1** even before the diff engine exists. Raw archives let M2–M4 be backfilled from day one.
+Discovery comes before the diff engine because history can't be backfilled for boards we aren't tracking: every week a company is missing from `companies.yaml` is a week of live history lost (the open-jobs-data backfill covers only its 378 companies).
+
+The history is the product, so **start the daily cron at M1** even before the diff engine exists. Stored snapshots let M3–M5 be computed back to day one.
 
 ---
 
 ## 13. Decisions (2026-11-27)
 
 1. **Public repo from day one.** The commit and data history is part of the portfolio.
-2. **Dashboard: Evidence.dev** (SQL + markdown over Parquet; quickest path to M4).
+2. **Dashboard: Evidence.dev** (SQL + markdown over Parquet; quickest path to M5).
 3. **Keep every role, including non-tech.** The role taxonomy is an open, data-driven list (`data/rules/roles.yaml`): adding a job profile is a YAML entry plus a backfill, with no code change. Nothing is dropped at ingest.
 4. **Separate repo** (`hiring-radar`); `http.py` copied from Blr-Watch.
 

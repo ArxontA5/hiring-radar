@@ -57,7 +57,7 @@ def board_health(state_dir: str | Path, dead_after: int = 3) -> list[dict]:
             WITH runs AS (
                 SELECT company_slug, platform, board_token, run_date, status, n_postings,
                        row_number() OVER (PARTITION BY platform, board_token ORDER BY run_date DESC) AS rn
-                FROM read_parquet([{listing}])
+                FROM read_parquet([{listing}], union_by_name = true)
             ),
             streak AS (  -- length of the newest unbroken run of not_found
                 SELECT platform, board_token,
@@ -113,9 +113,9 @@ This file is regenerated on every run.
 
 | Path | Grain | Notes |
 |---|---|---|
-| `observations/<date>.parquet` | one row per posting seen that day | no description text; join on `description_hash` |
+| `observations/<date>.parquet` | one row per posting seen that day | no description text; join on `description_hash`. `source` = `live` or `backfill:<dataset>` |
 | `descriptions/<date>.parquet` | one row per **new** description text | content-addressed (`hash` = SHA-1); written only on first sighting |
-| `board_runs/<date>.parquet` | one row per board per run | `status` = `ok` / `not_found` / `error`. A failed fetch is **not** evidence that jobs closed |
+| `board_runs/<date>.parquet` | one row per board per run | `status` = `ok` / `not_found` / `error`. A failed fetch is **not** evidence that jobs closed. `discovered_via` = how the board was found |
 | `reports/runs.csv` | one row per run date | run summary; the last row is the latest successful collection |
 | `reports/board_health.csv` | one row per board | `dead` = last 3 runs were HTTP 404 |
 
@@ -123,15 +123,21 @@ Key columns in `observations`: `posting_key` (`platform:board:native_id`, stable
 `company_slug`, `title`, `location_raw`, `locations_all`, `department`, `team`,
 `employment_type`, `workplace_type`, `is_remote`, `platform_published_at`, `comp_*` (rare).
 
+## Schema evolution
+
+Columns are only ever added. Files written before a column existed lack it, so read with
+`union_by_name = true`: `source` and `discovered_via` were added on 2026-11-28; treat a missing
+`source` as `live` and a missing `discovered_via` as `probe-2026-11-27`.
+
 ## Query with DuckDB
 
 ```sql
-SELECT run_date, count(*) AS postings
-FROM 'observations/*.parquet'
-GROUP BY 1 ORDER BY 1;
+SELECT run_date, coalesce(source, 'live') AS source, count(*) AS postings
+FROM read_parquet('observations/*.parquet', union_by_name = true)
+GROUP BY 1, 2 ORDER BY 1;
 
 SELECT o.title, d.text
-FROM 'observations/*.parquet' o
+FROM read_parquet('observations/*.parquet', union_by_name = true) o
 JOIN 'descriptions/*.parquet' d ON d.hash = o.description_hash
 WHERE o.company_slug = 'razorpay' AND o.run_date = (SELECT max(run_date) FROM 'observations/*.parquet');
 ```

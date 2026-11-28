@@ -46,6 +46,7 @@ def _fetch_platform(
                 n_postings=len(found),
                 error=error,
                 duration_ms=int((time.monotonic() - started) * 1000),
+                discovered_via=board.discovered_via,
             )
             with lock:
                 postings.extend(found)

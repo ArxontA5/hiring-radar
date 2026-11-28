@@ -4,7 +4,7 @@ An open, **India-first record of tech hiring over time**, built from companies' 
 
 Most job trackers show **what is open right now**. Hiring Radar keeps a daily history, so it can answer how *hiring changes*: who is accelerating, who is freezing, how long roles stay open, and which skills are rising in Bengaluru, Hyderabad, Pune and remote-India.
 
-> **Status: M1, collection.** Daily snapshots of 33 companies (5.5k postings) are being recorded. Lifecycle diffing, enrichment, metrics and the dashboard follow; see [the design](docs/DESIGN.md#12-milestones).
+> **Status: M1 done, M2 (discovery) next.** Daily snapshots of 33 companies (5.5k postings) are being recorded with provenance tags. Discovery from open board lists, a Workday fetcher, the lifecycle diff with a 4-month backfill, enrichment and the dashboard follow; see [the plan](docs/DESIGN.md#12-milestones).
 
 ## How it works
 
@@ -43,6 +43,14 @@ GROUP BY 1 ORDER BY 2 DESC;
 ## Add a company
 
 Find the board token in the company's careers URL (`boards.greenhouse.io/<token>`, `jobs.lever.co/<token>`, `jobs.ashbyhq.com/<token>`) and open a PR adding it to [`data/companies.yaml`](data/companies.yaml).
+
+## Provenance & credits
+
+Every row says where it came from: `source` (`live` or `backfill:<dataset>`) on observations and `discovered_via` on boards. Metrics use live data by default, and backfilled history is labelled as reconstructed.
+
+Built on open community work:
+- [Riley-Dorrington/job-board-aggregator](https://github.com/Riley-Dorrington/job-board-aggregator) (MIT): its board lists feed company discovery ([design §4.1](docs/DESIGN.md#41-discovery-pipeline-from-open-board-lists)).
+- [ConorsCode/open-jobs-data](https://github.com/ConorsCode/open-jobs-data) (MIT): its daily snapshots since 2026-08-03 provide the history backfill ([design §5.5](docs/DESIGN.md#55-backfill-from-open-jobs-data-history)). Used to compute metrics only, never republished as raw rows.
 
 ## Licenses
 

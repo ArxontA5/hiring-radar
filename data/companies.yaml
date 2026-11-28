@@ -1,10 +1,15 @@
 # Seed list of public ATS job boards for companies hiring in India.
 # Every board below was verified live on 2026-11-27 with >= 2 India postings.
 # Add companies via PR: one entry per company, one or more boards.
+# Optional per-company or per-board `discovered_via:` overrides the default below.
 #   platform: greenhouse | lever | ashby
 #   token:    board token from the careers URL
 #             (boards.greenhouse.io/<token>, jobs.lever.co/<token>, jobs.ashbyhq.com/<token>)
 
+defaults:
+  discovered_via: probe-2026-11-27   # provenance for every board below unless overridden
+
+companies:
 # --- India-headquartered ---
 - { company: Paytm, boards: [{ platform: lever, token: paytm }], tags: [india-hq, fintech] }
 - { company: Meesho, boards: [{ platform: lever, token: meesho }], tags: [india-hq, ecommerce] }

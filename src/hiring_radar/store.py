@@ -25,12 +25,13 @@ OBS_COLUMNS = """
     location_raw VARCHAR, locations_all VARCHAR[], department VARCHAR, team VARCHAR,
     employment_type VARCHAR, workplace_type VARCHAR, is_remote BOOLEAN,
     platform_published_at TIMESTAMPTZ, description_hash VARCHAR,
-    comp_min DOUBLE, comp_max DOUBLE, comp_currency VARCHAR, comp_interval VARCHAR
+    comp_min DOUBLE, comp_max DOUBLE, comp_currency VARCHAR, comp_interval VARCHAR,
+    source VARCHAR
 """
 
 RUN_COLUMNS = """
     run_date DATE, run_at TIMESTAMPTZ, company_slug VARCHAR, platform VARCHAR, board_token VARCHAR,
-    status VARCHAR, n_postings INTEGER, error VARCHAR, duration_ms INTEGER
+    status VARCHAR, n_postings INTEGER, error VARCHAR, duration_ms INTEGER, discovered_via VARCHAR
 """
 
 
@@ -43,6 +44,7 @@ class BoardRun:
     n_postings: int
     error: str
     duration_ms: int
+    discovered_via: str = "manual"
 
 
 def _sql_path(p: Path) -> str:
@@ -97,7 +99,7 @@ class SnapshotStore:
                     p.native_id, p.title, p.url, p.location_raw, p.locations_all, p.department,
                     p.team, p.employment_type, p.workplace_type, p.is_remote,
                     p.platform_published_at, h, p.comp_min, p.comp_max, p.comp_currency,
-                    p.comp_interval,
+                    p.comp_interval, p.source,
                 )
             )
 
@@ -105,14 +107,14 @@ class SnapshotStore:
         try:
             con.execute(f"CREATE TABLE obs ({OBS_COLUMNS})")
             if obs_rows:
-                con.executemany(f"INSERT INTO obs VALUES ({', '.join(['?'] * 22)})", obs_rows)
+                con.executemany(f"INSERT INTO obs VALUES ({', '.join(['?'] * 23)})", obs_rows)
             con.execute(f"CREATE TABLE runs ({RUN_COLUMNS})")
             if board_runs:
                 con.executemany(
-                    "INSERT INTO runs VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                    "INSERT INTO runs VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
                     [
                         (run_date, run_at, r.company_slug, r.platform, r.board_token, r.status,
-                         r.n_postings, r.error, r.duration_ms)
+                         r.n_postings, r.error, r.duration_ms, r.discovered_via)
                         for r in board_runs
                     ],
                 )

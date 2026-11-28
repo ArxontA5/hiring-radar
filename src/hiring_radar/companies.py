@@ -12,7 +12,11 @@ def slugify(name: str) -> str:
 
 def load_boards(path: str | Path) -> list[Board]:
     """Load data/companies.yaml into a flat list of boards; rejects duplicates early."""
-    entries = yaml.safe_load(Path(path).read_text(encoding="utf-8")) or []
+    raw = yaml.safe_load(Path(path).read_text(encoding="utf-8")) or []
+    # Either a bare list of companies, or {defaults: {...}, companies: [...]}
+    defaults = raw.get("defaults", {}) if isinstance(raw, dict) else {}
+    entries = raw.get("companies", []) if isinstance(raw, dict) else raw
+    default_via = str(defaults.get("discovered_via") or "manual")
     boards: list[Board] = []
     seen: set[str] = set()
     for entry in entries:
@@ -25,6 +29,7 @@ def load_boards(path: str | Path) -> list[Board]:
                 platform=b["platform"],
                 token=str(b["token"]),
                 tags=list(entry.get("tags") or []),
+                discovered_via=str(b.get("discovered_via") or entry.get("discovered_via") or default_via),
             )
             if board.board_id in seen:
                 raise ValueError(f"duplicate board in {path}: {board.board_id}")

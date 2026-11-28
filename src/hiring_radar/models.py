@@ -15,6 +15,7 @@ class Board(BaseModel):
     platform: Platform
     token: str
     tags: list[str] = Field(default_factory=list)
+    discovered_via: str = "manual"  # provenance: manual | probe-YYYY-MM-DD | job-board-aggregator@<sha>
 
     @property
     def board_id(self) -> str:
@@ -43,6 +44,7 @@ class Posting(BaseModel):
     comp_max: float | None = None
     comp_currency: str = ""
     comp_interval: str = ""
+    source: str = "live"  # provenance: live | backfill:<dataset>
 
     @property
     def posting_key(self) -> str:
