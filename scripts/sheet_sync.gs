@@ -1,3 +1,4 @@
+/** @OnlyCurrentDoc  Limits access to this one spreadsheet (scope spreadsheets.currentonly). */
 /**
  * Hiring Radar -> Google Sheet sync (design §17). Paste into the sheet's Extensions -> Apps Script,
  * set SECRET, run `setup` once, then Deploy -> New deployment -> Web app
