@@ -26,6 +26,9 @@ const STATUSES = ['new', 'interested', 'applied', 'interviewing', 'offer', 'reje
 const SUPPRESS = ['interested', 'applied', 'interviewing', 'offer', 'rejected', 'not interested'];
 const COL = Object.fromEntries(HEADERS.map((h, i) => [h, i]));
 const FOLLOW_UP_DAYS = 10;
+// Dates are written in the sheet's own time zone, pinned here; a mismatch with the script's zone
+// shifted script-written dates back a day (2026-11-28) and broke the per-day counts.
+const TIME_ZONE = 'Asia/Kolkata';
 // Skills-in-demand panel: label and RE2 regex over the Skills column (the matcher's skill words).
 const SKILLS = [
   ['Python', '\\bpython\\b'], ['Java', '\\bjava\\b'], ['Spring / Spring Boot', '\\bspring\\b'],
@@ -62,7 +65,7 @@ function link_(url) {
 function toDate_(v) {
   if (v instanceof Date || v === '' || v == null) return v;
   const s = String(v);
-  return /^\d{4}-\d{2}-\d{2}$/.test(s) ? Utilities.parseDate(s, Session.getScriptTimeZone(), 'yyyy-MM-dd') : v;
+  return /^\d{4}-\d{2}-\d{2}$/.test(s) ? Utilities.parseDate(s, TIME_ZONE, 'yyyy-MM-dd') : v;
 }
 
 function statusRule_() {
@@ -70,6 +73,7 @@ function statusRule_() {
 }
 
 function setup() {
+  SpreadsheetApp.getActiveSpreadsheet().setSpreadsheetTimeZone(TIME_ZONE);
   const sh = sheet_();
   if (sh.getMaxColumns() < HEADERS.length) sh.insertColumnsAfter(sh.getMaxColumns(), HEADERS.length - sh.getMaxColumns());
   sh.getRange(1, 1, 1, HEADERS.length).setValues([HEADERS]).setFontWeight('bold').setBackground('#e8eaed');
@@ -111,8 +115,7 @@ function onEdit(e) {
   const r0 = Math.max(2, e.range.getRow());
   const r1 = e.range.getRow() + e.range.getNumRows() - 1;
   if (r1 < r0) return;
-  const today = new Date();
-  today.setHours(0, 0, 0, 0);
+  const today = toDate_(Utilities.formatDate(new Date(), TIME_ZONE, 'yyyy-MM-dd'));
   sh.getRange(r0, COL['Status date'] + 1, r1 - r0 + 1, 1).setValues(Array.from({length: r1 - r0 + 1}, () => [today]));
 }
 
