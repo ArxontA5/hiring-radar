@@ -235,7 +235,7 @@ function buildDashboard() {
   d.getRange('B:C').setWrapStrategy(SpreadsheetApp.WrapStrategy.CLIP);
 
   d.getRange('A1').setValue('Hiring Radar').setFontWeight('bold').setFontSize(18);
-  d.getRange('C1').setFormula(`="Open matches: "&COUNTIFS(${c('Closed')},"",${c('Key')},"<>")&` +
+  d.getRange('D1').setFormula(`="Open matches: "&COUNTIFS(${c('Closed')},"",${c('Key')},"<>")&` +
     `"  ·  last run "&TEXT(MAX(${c('Last seen')}),"d mmm")`).setFontColor(grey);
 
   // Headline numbers.
@@ -298,7 +298,8 @@ function buildDashboard() {
     `=SUMPRODUCT(REGEXMATCH(${c('Skills')}&"", U${2 + i})*(${c('Closed')}="")*(${c('Key')}<>""))`, re]));
   d.getRange('V1:W1').setValues([['skill', 'open matches']]);
   d.getRange('V2').setFormula(`=SORT(S2:T${1 + SKILLS.length}, 2, FALSE)`);
-  d.insertChart(d.newChart().setChartType(Charts.ChartType.BAR)
+  d.insertChart(d.newChart()
+    .setHiddenDimensionStrategy(Charts.ChartHiddenDimensionStrategy.SHOW_BOTH).setChartType(Charts.ChartType.BAR)
     .addRange(d.getRange(`V1:W${1 + SKILLS.length}`)).setNumHeaders(1).setPosition(16, 8, 0, 0)
     .setOption('legend', {position: 'none'}).setOption('colors', ['#4285f4'])
     .setOption('chartArea', {left: 150, top: 10, width: '60%', height: '92%'})
@@ -319,7 +320,8 @@ function buildDashboard() {
       `=IF($Y${r}=MIN(${c('First seen')}),0,COUNTIFS(${c('First seen')},$Y${r},${c('Segment')},${col}$1))`));
   }
   d.getRange('Z2:AB31').setFormulas(rows);
-  d.insertChart(d.newChart().setChartType(Charts.ChartType.COLUMN).addRange(d.getRange('Y1:AB31'))
+  d.insertChart(d.newChart()
+    .setHiddenDimensionStrategy(Charts.ChartHiddenDimensionStrategy.SHOW_BOTH).setChartType(Charts.ChartType.COLUMN).addRange(d.getRange('Y1:AB31'))
     .setNumHeaders(1).setPosition(46, 1, 0, 0).setOption('isStacked', true)
     .setOption('colors', ['#34a853', '#4285f4', '#fbbc04']).setOption('legend', {position: 'top'})
     .setOption('width', 820).setOption('height', 280).build());
