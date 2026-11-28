@@ -294,6 +294,7 @@ function buildDashboard() {
   // Right 2: skills. Charts read only VISIBLE cells: in v2 both charts read hidden helper columns and
   // the skills chart rendered blank even with ChartHiddenDimensionStrategy.SHOW_BOTH. So the sorted
   // table is shown (H17:I40) and charted; only the raw per-skill counts stay hidden in S:U.
+  // Also no 'chartArea' option: with it, Sheets drew an empty frame (v3, 2026-11-28).
   section('H15', '4. Your skills in open matches');
   head('H16:I16', ['Skill', 'Open matches']);
   d.getRange('S1:U1').setValues([['skill', 'open matches', 'regex']]);
@@ -304,7 +305,6 @@ function buildDashboard() {
   d.insertChart(d.newChart().setChartType(Charts.ChartType.BAR)
     .addRange(d.getRange(`H17:I${16 + SKILLS.length}`)).setPosition(16, 11, 0, 0)
     .setOption('legend', {position: 'none'}).setOption('colors', ['#4285f4'])
-    .setOption('chartArea', {left: 150, top: 10, width: '60%', height: '92%'})
     .setOption('width', 380).setOption('height', 520).build());
 
   // Bottom: new matches per day. Its table sits visibly under the chart (same reason as above). The
