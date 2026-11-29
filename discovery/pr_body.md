@@ -1,112 +1,98 @@
-Automated discovery from [Riley-Dorrington/job-board-aggregator](https://github.com/Riley-Dorrington/job-board-aggregator) (`job-board-aggregator@c8a1e38312fc`).
+Automated discovery from [Riley-Dorrington/job-board-aggregator](https://github.com/Riley-Dorrington/job-board-aggregator) (`job-board-aggregator@a72144a0e21d`).
 
-Proposes **101** boards with at least 3 India postings. Review before merging:
+Proposes **80** boards with at least 3 India postings or 3 remote postings open worldwide/APAC (tagged `remote`).
+
+**6 flagged for a closer look** (listed first). Flags are hints, not verdicts:
+- `mass-posting`: 1000+ open postings: compare with company size (ghost or evergreen posts?)
+- `staffing-name`: name or board token looks like a recruiter or staffing firm
+- `staffing-text`: descriptions read like a staffing firm ("for our client", contract-to-hire, payroll)
+
+Review before merging:
 - fix company names guessed from board tokens
 - merge duplicates (one company, several boards) into a single entry
 - to reject a board, delete its line here **and** add `platform:token` to `data/discovery_blocklist.txt` so it isn't proposed again
 
-| company (guess) | board | India | Bengaluru | total |
-|---|---|---|---|---|
-| Brillio 2 | `lever:brillio-2` | 164 | 131 | 212 |
-| Meridial | `greenhouse:agency` | 51 | 0 | 827 |
-| Beghouconsulting | `lever:beghouconsulting` | 38 | 11 | 55 |
-| Anaplan | `greenhouse:anaplan` | 34 | 0 | 133 |
-| Arcana Analytics | `greenhouse:arcanaanalytics` | 29 | 29 | 29 |
-| AlphaSense | `greenhouse:alphasense` | 26 | 8 | 165 |
-| AlphaSense India | `greenhouse:alphasenseindia` | 26 | 8 | 26 |
-| Bjakcareer | `ashby:bjakcareer` | 24 | 0 | 1581 |
-| Dozee | `lever:dozee` | 24 | 14 | 32 |
-| Drivetrain | `lever:drivetrain` | 24 | 0 | 37 |
-| Addepar | `greenhouse:addepar1` | 21 | 0 | 119 |
-| Dnb | `lever:dnb` | 20 | 1 | 93 |
-| G2 | `ashby:g2` | 19 | 16 | 44 |
-| Cargo Partner | `lever:cargo-partner` | 18 | 1 | 80 |
-| Astera Labs | `greenhouse:asteralabs` | 17 | 16 | 181 |
-| Avathon | `greenhouse:avathon` | 17 | 17 | 55 |
-| Bureau | `ashby:bureau` | 16 | 13 | 17 |
-| Agoda | `greenhouse:agoda` | 16 | 0 | 328 |
-| Arcesium LLC | `greenhouse:arcesiumllc` | 16 | 14 | 44 |
-| AST SpaceMobile | `greenhouse:astspacemobile` | 16 | 0 | 274 |
-| Bitwarden | `greenhouse:bitwarden` | 16 | 0 | 40 |
-| Bottomline | `greenhouse:bottomlinetechnologies` | 16 | 0 | 45 |
-| Acceldata | `lever:acceldata` | 16 | 16 | 41 |
-| Appian Corporation | `greenhouse:appian` | 15 | 0 | 158 |
-| Axi | `greenhouse:axicorpfinancialservicesptyltd` | 15 | 14 | 31 |
-| Handshake | `ashby:handshake` | 14 | 0 | 71 |
-| AiDASH, Inc. | `greenhouse:aidashinc` | 12 | 8 | 22 |
-| BitGo | `greenhouse:bitgo` | 12 | 0 | 60 |
-| 6sense | `greenhouse:6sense` | 11 | 11 | 36 |
-| Acurus Solutions Private Limited | `greenhouse:acurussolutions` | 11 | 0 | 11 |
-| Inizio Ignite | `greenhouse:ashfieldadvisory` | 11 | 0 | 19 |
-| Blink Health | `greenhouse:blinkhealth` | 11 | 0 | 63 |
-| Cin7 | `lever:cin7` | 11 | 0 | 17 |
-| Coupa | `lever:coupa` | 11 | 7 | 42 |
-| Airwallex | `ashby:airwallex` | 10 | 10 | 502 |
-| 66degrees | `greenhouse:66degrees` | 10 | 3 | 19 |
-| Abnormal | `greenhouse:abnormalsecurity` | 10 | 10 | 83 |
-| AirTrunk | `greenhouse:airtrunk` | 10 | 0 | 69 |
-| Amtech Software | `greenhouse:amtechsoftware` | 10 | 10 | 13 |
-| Balbix | `lever:balbix` | 10 | 1 | 11 |
-| Cyberhaven | `ashby:cyberhaven` | 9 | 7 | 37 |
-| Bpmcpa | `lever:bpmcpa` | 9 | 9 | 49 |
-| Amperos | `ashby:amperos` | 8 | 0 | 21 |
-| Coram Ai | `ashby:coram-ai` | 8 | 8 | 41 |
-| Harvey | `ashby:harvey` | 8 | 8 | 387 |
-| Baya Systems | `greenhouse:bayasystems` | 8 | 8 | 25 |
-| Britive | `greenhouse:britive` | 8 | 8 | 14 |
-| Aeva | `lever:aeva` | 8 | 8 | 50 |
-| Aleph | `lever:aleph` | 8 | 0 | 178 |
-| Aspora | `ashby:aspora` | 7 | 7 | 11 |
-| Elevenlabs | `ashby:elevenlabs` | 7 | 0 | 108 |
-| Anthropic | `greenhouse:anthropic` | 7 | 7 | 634 |
-| AppViewX | `greenhouse:appviewx` | 7 | 2 | 18 |
-| Billtrust India Careers | `greenhouse:billtrust1` | 7 | 0 | 7 |
-| Ivanti | `greenhouse:a3c41b8b71eff8c4` | 6 | 2 | 15 |
-| Abacus Insights | `greenhouse:abacusinsights` | 6 | 0 | 16 |
-| Apollo.io | `greenhouse:apolloio` | 6 | 6 | 45 |
-| ArmorCode Inc. | `greenhouse:armorcode` | 6 | 6 | 11 |
-| Aviatrix | `greenhouse:aviatrix` | 6 | 6 | 19 |
-| Aeratechnology | `lever:aeratechnology` | 6 | 0 | 20 |
-| Cyara | `lever:cyara` | 6 | 0 | 11 |
-| Cyderes | `lever:cyderes` | 6 | 6 | 8 |
-| 3Y Health | `ashby:3y-health` | 5 | 5 | 39 |
-| Anyscale | `ashby:anyscale` | 5 | 5 | 24 |
-| Coderabbit | `ashby:coderabbit` | 5 | 5 | 60 |
-| Cursor | `ashby:cursor` | 5 | 4 | 87 |
-| AlphaGrep Securities | `greenhouse:alphagrepsecurities` | 5 | 1 | 12 |
-| Azurity Pharmaceuticals - India | `greenhouse:azuritypharmaceuticalsindia` | 5 | 0 | 5 |
-| Black Duck Software, Inc. | `greenhouse:blackduck` | 5 | 5 | 42 |
-| Blenheim Chalcot India | `greenhouse:blenheimchalcotindia` | 5 | 0 | 5 |
-| Bloomreach | `greenhouse:bloomreach` | 5 | 0 | 56 |
-| Appzen | `lever:appzen` | 5 | 0 | 15 |
-| Cagents | `lever:cagents` | 5 | 0 | 96 |
-| Egen | `lever:egen` | 5 | 0 | 22 |
-| Elfbeauty | `lever:elfbeauty` | 5 | 0 | 62 |
-| Adaption | `ashby:adaption` | 4 | 0 | 12 |
-| Altimate | `ashby:altimate` | 4 | 4 | 6 |
-| Ciroos | `ashby:ciroos` | 4 | 4 | 7 |
-| Commure | `ashby:commure` | 4 | 1 | 72 |
-| Demandbase | `ashby:demandbase` | 4 | 0 | 13 |
-| Hackerone | `ashby:hackerone` | 4 | 0 | 13 |
-| AKKO | `greenhouse:akko` | 4 | 0 | 8 |
-| AppsFlyer | `greenhouse:appsflyer` | 4 | 4 | 52 |
-| Atari | `greenhouse:atariinc` | 4 | 0 | 22 |
-| Brevo | `lever:brevo` | 4 | 0 | 19 |
-| Cambiumnetworks | `lever:cambiumnetworks` | 4 | 4 | 4 |
-| Clovirtualfashion | `lever:clovirtualfashion` | 4 | 4 | 43 |
-| Cprime | `lever:cprime` | 4 | 0 | 7 |
-| Dexcarehealth | `lever:dexcarehealth` | 4 | 4 | 4 |
-| Articul8 | `ashby:articul8` | 3 | 3 | 20 |
-| Broccoli | `ashby:broccoli` | 3 | 3 | 21 |
-| Bullpen Talent | `ashby:bullpen-talent` | 3 | 0 | 10 |
-| Cognition | `ashby:cognition` | 3 | 0 | 120 |
-| Cube | `ashby:cube` | 3 | 3 | 16 |
-| Diagrid | `ashby:diagrid` | 3 | 3 | 7 |
-| Acumen | `greenhouse:acumen` | 3 | 2 | 9 |
-| Aiviq - UK | `greenhouse:aiviq` | 3 | 0 | 5 |
-| Brandtech+ | `greenhouse:brandtechplus` | 3 | 0 | 16 |
-| Azul | `lever:azul` | 3 | 3 | 15 |
-| Crypto | `lever:crypto` | 3 | 3 | 94 |
-| Doxel | `lever:doxel` | 3 | 3 | 15 |
+| company (guess) | board | India | Bengaluru | remote-open | total | flags |
+|---|---|---|---|---|---|---|
+| Jobgether | `lever:jobgether` | 164 | 0 | 0 | 3621 | `mass-posting` |
+| Burson | `greenhouse:bursonglobalcareers` | 26 | 4 | 0 | 191 | `staffing-text` |
+| Codal | `greenhouse:codalinc` | 8 | 0 | 0 | 22 | `staffing-text` |
+| Code and Theory | `greenhouse:codeandtheory` | 5 | 5 | 0 | 47 | `staffing-text` |
+| Axiom Talent Platform | `greenhouse:axiomtalentplatform` | 0 | 0 | 12 | 207 | `staffing-name` |
+| Carvana | `greenhouse:carvana` | 0 | 0 | 21 | 1552 | `mass-posting` |
+| Lilt Production | `ashby:lilt-production` | 158 | 0 | 1 | 455 |  |
+| Capco | `greenhouse:capco` | 140 | 76 | 0 | 710 |  |
+| Gohighlevel | `lever:gohighlevel` | 68 | 0 | 0 | 96 |  |
+| Extremenetworks | `lever:extremenetworks` | 37 | 30 | 0 | 70 |  |
+| Cohere Health | `greenhouse:coherehealth` | 29 | 0 | 0 | 54 |  |
+| Celonis | `greenhouse:celonis` | 26 | 26 | 0 | 256 |  |
+| ‎ConnectWise | `greenhouse:connectwise` | 26 | 6 | 0 | 58 |  |
+| Cloudflare | `greenhouse:cloudflare` | 25 | 0 | 0 | 532 |  |
+| Getwingapp | `lever:getwingapp` | 23 | 3 | 0 | 386 |  |
+| Lumilens | `ashby:lumilens` | 20 | 20 | 0 | 161 |  |
+| Jumpcloud | `lever:jumpcloud` | 16 | 16 | 0 | 34 |  |
+| Cognite - AI for Industry | `greenhouse:cognite` | 15 | 15 | 0 | 62 |  |
+| Ion | `lever:ion` | 15 | 1 | 0 | 102 |  |
+| Keyloop | `lever:keyloop` | 15 | 0 | 0 | 52 |  |
+| Cleo (India) | `greenhouse:cleoindia` | 14 | 14 | 0 | 14 |  |
+| CloudSEK | `greenhouse:cloudsek` | 14 | 14 | 0 | 18 |  |
+| Endpointclinical | `lever:endpointclinical` | 13 | 7 | 0 | 22 |  |
+| Conga | `greenhouse:conga` | 12 | 12 | 0 | 47 |  |
+| Kong | `ashby:kong` | 11 | 7 | 0 | 121 |  |
+| Lyric | `ashby:lyric` | 11 | 10 | 0 | 20 |  |
+| Galepartners | `lever:galepartners` | 11 | 11 | 0 | 11 |  |
+| Commvault | `greenhouse:commvault` | 10 | 8 | 0 | 58 |  |
+| Entrata | `lever:entrata` | 10 | 0 | 0 | 27 |  |
+| Junipersquare | `ashby:junipersquare` | 9 | 3 | 0 | 49 |  |
+| ChargePoint | `greenhouse:chargepoint` | 9 | 4 | 0 | 38 |  |
+| Conviva | `greenhouse:conviva` | 9 | 9 | 0 | 19 |  |
+| CommerceIQ | `greenhouse:commerceiq` | 8 | 8 | 0 | 14 |  |
+| Contentstack | `greenhouse:contentstack` | 7 | 1 | 1 | 12 |  |
+| Gushwork | `lever:gushwork` | 7 | 7 | 0 | 11 |  |
+| Hinge Health | `ashby:hinge-health` | 6 | 6 | 0 | 83 |  |
+| Hirehangar | `ashby:hirehangar` | 6 | 0 | 0 | 118 |  |
+| ClearView Healthcare Partners | `greenhouse:clearviewhealthcarepartners` | 6 | 0 | 0 | 25 |  |
+| ClinChoice | `greenhouse:clinchoice` | 6 | 4 | 1 | 65 |  |
+| Convera | `greenhouse:convera` | 6 | 0 | 0 | 49 |  |
+| Floqast | `lever:floqast` | 6 | 0 | 0 | 40 |  |
+| Josys | `ashby:josys` | 5 | 5 | 0 | 19 |  |
+| Fireworkhq | `lever:fireworkhq` | 5 | 0 | 0 | 22 |  |
+| Kenko | `lever:kenko` | 5 | 5 | 0 | 5 |  |
+| Lgads | `ashby:lgads` | 4 | 4 | 0 | 14 |  |
+| Emma Sleep | `lever:emma-sleep` | 4 | 0 | 0 | 73 |  |
+| Findem | `lever:findem` | 4 | 4 | 0 | 7 |  |
+| Firemon | `lever:firemon` | 4 | 1 | 0 | 17 |  |
+| Loopio | `ashby:loopio` | 3 | 0 | 0 | 14 |  |
+| Energyrecovery | `lever:energyrecovery` | 3 | 0 | 0 | 4 |  |
+| Factor | `lever:factor` | 3 | 3 | 0 | 13 |  |
+| Greenlight | `lever:greenlight` | 3 | 3 | 0 | 13 |  |
+| Alpaca | `greenhouse:alpaca` | 2 | 0 | 26 | 68 |  |
+| Deepgram | `ashby:deepgram` | 1 | 0 | 4 | 40 |  |
+| Chainguard | `greenhouse:chainguard` | 1 | 0 | 4 | 104 |  |
+| Alan | `ashby:alan` | 0 | 0 | 28 | 140 |  |
+| Breakmark | `ashby:breakmark` | 0 | 0 | 11 | 52 |  |
+| Camunda | `ashby:camunda` | 0 | 0 | 3 | 53 |  |
+| Centreforeffectivealtruism | `ashby:centreforeffectivealtruism` | 0 | 0 | 3 | 3 |  |
+| Clipboard | `ashby:clipboard` | 0 | 0 | 5 | 32 |  |
+| Dash0 | `ashby:dash0` | 0 | 0 | 3 | 6 |  |
+| Flipper | `ashby:flipper` | 0 | 0 | 3 | 5 |  |
+| Gradient | `ashby:gradient` | 0 | 0 | 5 | 5 |  |
+| Holywater | `ashby:holywater` | 0 | 0 | 4 | 24 |  |
+| Improbable | `ashby:improbable` | 0 | 0 | 4 | 4 |  |
+| Livekit | `ashby:livekit` | 0 | 0 | 5 | 30 |  |
+| Altana | `greenhouse:altanaai` | 0 | 0 | 6 | 32 |  |
+| Amplemarket | `greenhouse:amplemarket` | 0 | 0 | 7 | 15 |  |
+| Aptos | `greenhouse:aptoslabs` | 0 | 0 | 3 | 7 |  |
+| BlackSky | `greenhouse:blacksky` | 0 | 0 | 5 | 39 |  |
+| Canonical | `greenhouse:canonical` | 0 | 0 | 10 | 319 |  |
+| Clever | `greenhouse:clever` | 0 | 0 | 7 | 9 |  |
+| Collegium Pharmaceutical | `greenhouse:collegiumpharma` | 0 | 0 | 5 | 6 |  |
+| MetaMask | `greenhouse:consensys` | 0 | 0 | 10 | 12 |  |
+| Certik | `lever:certik` | 0 | 0 | 3 | 28 |  |
+| Coinmarketcap | `lever:coinmarketcap` | 0 | 0 | 8 | 8 |  |
+| Cscgeneration 2 | `lever:cscgeneration-2` | 0 | 0 | 3 | 452 |  |
+| Distru | `lever:distru` | 0 | 0 | 3 | 5 |  |
+| Futureof Life | `lever:futureof-life` | 0 | 0 | 3 | 11 |  |
+| Gate | `lever:gate` | 0 | 0 | 24 | 24 |  |
 
-Run stats: `{"upstream": "job-board-aggregator@c8a1e38312fc", "checked_this_run": 0, "by_status": {}, "accepted_total": 101, "remaining_unchecked": {"greenhouse": 7114, "lever": 3161, "ashby": 1957}, "proposed": 101}`
+Run stats: `{"upstream": "job-board-aggregator@a72144a0e21d", "checked_this_run": 3600, "by_status": {"no_india": 2528, "accepted": 80, "not_found": 865, "empty": 127}, "accepted_total": 181, "remaining_unchecked": {"greenhouse": 6494, "lever": 2338, "ashby": 1517}, "proposed": 80}`
