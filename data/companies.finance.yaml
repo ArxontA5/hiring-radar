@@ -12,5 +12,6 @@ companies:
 - { company: Danaher, boards: [{ platform: workday, token: "danaher.wd1/DanaherJobs" }], tags: [finance, gcc, healthcare] }
 - { company: Invesco, boards: [{ platform: workday, token: "invesco.wd1/IVZ" }], tags: [finance, gcc, asset-management] }
 - { company: Applied Materials, boards: [{ platform: workday, token: "amat.wd1/External" }], tags: [finance, gcc, semiconductors] }
+- { company: 3M, boards: [{ platform: workday, token: "3m.wd1/Search" }], tags: [finance, gcc, industrial] }  # verify-boards 2026-12-03: 107 India jobs, FP&A roles
 
 # More candidates wait in data/companies.finance.candidates.yaml: check them with the verify-boards workflow first.

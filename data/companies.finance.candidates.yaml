@@ -1,17 +1,16 @@
 # Finance board candidates, NOT collected daily. Check them with the `verify-boards` workflow
 # (Actions -> verify-boards -> Run workflow); move the healthy ones into data/companies.finance.yaml.
 # Workday throttled the local check on 2026-12-03. Tokens are best guesses; some may be wrong or out of date.
+# verify-boards 2026-12-03: 3M promoted; Walmart (walmart.wd5/WalmartExternal) and BNY (bnymellon.wd5/BNY_Careers)
+# returned not_found and were removed (find their current board tokens to retry). The rest were throttled: re-run later.
 
 defaults:
   discovered_via: manual-finance-2026-12-03
 
 companies:
-- { company: Walmart Global Tech, boards: [{ platform: workday, token: "walmart.wd5/WalmartExternal" }], tags: [finance, gcc, retail] }
-- { company: Fidelity Investments, boards: [{ platform: workday, token: "fmr.wd1/FidelityCareers" }], tags: [finance, gcc, asset-management] }
-- { company: BNY, boards: [{ platform: workday, token: "bnymellon.wd5/BNY_Careers" }], tags: [finance, gcc, banking] }
+- { company: Fidelity Investments, boards: [{ platform: workday, token: "fmr.wd1/FidelityCareers" }], tags: [finance, gcc, asset-management] }  # answers; no finance titles open on 2026-12-03
 - { company: Philips, boards: [{ platform: workday, token: "philips.wd3/jobs-and-careers" }], tags: [finance, gcc, healthcare] }
-- { company: Shell, boards: [{ platform: workday, token: "shell.wd3/ShellCareers" }], tags: [finance, gcc, energy] }
-- { company: 3M, boards: [{ platform: workday, token: "3m.wd1/Search" }], tags: [finance, gcc, industrial] }
+- { company: Shell, boards: [{ platform: workday, token: "shell.wd3/ShellCareers" }], tags: [finance, gcc, energy] }  # answers; no finance titles open on 2026-12-03
 - { company: Diageo, boards: [{ platform: workday, token: "diageo.wd3/Diageo_Careers" }], tags: [finance, gcc, consumer] }
 - { company: Accenture, boards: [{ platform: workday, token: "accenture.wd103/AccentureCareers" }], tags: [finance, services] }
 - { company: S&P Global, boards: [{ platform: workday, token: "spgi.wd5/SPGI_Careers" }], tags: [finance, gcc, financial-data] }
