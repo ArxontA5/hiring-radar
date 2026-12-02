@@ -1,0 +1,28 @@
+# Finance-operations profile. Copy to profiles/finance.yaml (gitignored) and edit.
+# In CI, store the same YAML in the PROFILE_YAML_FINANCE secret (see README "Profiles & domains").
+# It is matched against the finance boards (data/companies.finance.yaml, state/finance), never the tech ones.
+label: Finance                  # shown in the Telegram digest header
+inherit_roles: false            # replace the default tech roles instead of adding to them
+experience_years: [2, 5]        # jobs asking for more than max+1 years are dropped
+onsite_cities: [bengaluru]
+india_remote: true
+remote_global: false            # finance ops roles abroad almost always need local work rights
+gigs: false
+min_pay: {}                     # Indian postings rarely state pay; keep everything
+min_score: 40
+roles:                          # matched against job titles
+  ap_ar: [accounts payable, accounts receivable, ap, ar, p2p, procure to pay, o2c, order to cash,
+          billing, collections, credit control, cash application, invoice, invoicing]
+  r2r: [record to report, r2r, general ledger, gl, reconciliation, reconciliations, month end,
+        month-end, accounting, accountant, bookkeeping, intercompany]
+  reporting: [financial reporting, financial analyst, finance analyst, fp&a, mis, finance operations,
+              finance associate, finance executive, fund accounting, finance specialist]
+  ib_ops: [investment banking operations, trade support, settlements, settlement, clearing, custody,
+           corporate actions, kyc, aml, middle office, back office]
+skills: [sap, s/4hana, sap fico, fico, trintech, cadency, blackline, oracle, reconciliation, month-end,
+         month end, general ledger, ifrs, gaap, us gaap, ind as, cecl, audit, internal controls, sox,
+         excel, power bi, tableau, python, knime, multi-currency, intercompany, ageing, aging]
+# "manager" is left out on purpose so "Assistant Manager - Accounts Payable" still matches.
+exclude_titles: [intern, internship, director, head of, vp, vice president, chief, cfo, senior manager,
+                 general manager, controller, partner, sales, marketing, recruiter, engineer, developer,
+                 software, designer, legal, counsel]

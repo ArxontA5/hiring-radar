@@ -46,6 +46,26 @@ GROUP BY 1 ORDER BY 2 DESC;
 
 **By hand:** find the board token in the company's careers URL (`boards.greenhouse.io/<token>`, `jobs.lever.co/<token>`, `jobs.ashbyhq.com/<token>`) and open a PR adding it to [`data/companies.yaml`](data/companies.yaml).
 
+## Profiles & domains
+
+Personal job matching (`hiring-radar matches`) runs one feed per profile, and each domain has its own board list and data:
+
+| Domain | Boards | State | Profile (gitignored) | CI secrets |
+|---|---|---|---|---|
+| Tech | `data/companies.yaml` | `state/` | `profile.yaml` | `PROFILE_YAML`, `TELEGRAM_CHAT_ID`, `SHEET_*` |
+| Finance | `data/companies.finance.yaml` | `state/finance/` | `profiles/finance.yaml` (template: `profiles/finance.example.yaml`) | `PROFILE_YAML_FINANCE`, `TELEGRAM_CHAT_ID_FINANCE`, `SHEET_WEBHOOK_URL_FINANCE`, `SHEET_SECRET_FINANCE`, `SHEET_URL_FINANCE` |
+
+The finance delivery secrets can be added later: until they exist, the finance job collects and logs match counts only. For the Sheet, create a new Google Sheet and deploy [`scripts/sheet_sync.gs`](scripts/sheet_sync.gs) in it, as for the tech one.
+
+```bash
+hiring-radar run --companies data/companies.finance.yaml --state state/finance
+hiring-radar matches --state state/finance --companies data/companies.finance.yaml \
+  --state state --companies data/companies.yaml \
+  --profile profiles/finance.yaml --backlog --show
+```
+
+The finance feed also *reads* the tech snapshot (finance roles at State Street, Target, Razorpay and so on). Each company is still listed and fetched in one domain only, and nothing is written across domains.
+
 ## Provenance & credits
 
 Every row says where it came from: `source` (`live` or `backfill:<dataset>`) on observations and `discovered_via` on boards. Metrics use live data by default, and backfilled history is labelled as reconstructed.

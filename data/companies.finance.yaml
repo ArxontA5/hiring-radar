@@ -1,0 +1,16 @@
+# Finance domain: employers with finance-operations / shared-services teams in India
+# (AP/AR, record-to-report, FP&A, fund and IB operations). Kept apart from the tech radar:
+# collected into state/finance. The finance feed (profiles/finance.yaml) also reads the tech snapshot (README "Profiles & domains").
+# Do not repeat a company that is already in data/companies.yaml.
+# Every board below answered live on 2026-12-03 with India finance/accounting postings.
+# Same format as data/companies.yaml.
+
+defaults:
+  discovered_via: manual-finance-2026-12-03
+
+companies:
+- { company: Danaher, boards: [{ platform: workday, token: "danaher.wd1/DanaherJobs" }], tags: [finance, gcc, healthcare] }
+- { company: Invesco, boards: [{ platform: workday, token: "invesco.wd1/IVZ" }], tags: [finance, gcc, asset-management] }
+- { company: Applied Materials, boards: [{ platform: workday, token: "amat.wd1/External" }], tags: [finance, gcc, semiconductors] }
+
+# More candidates wait in data/companies.finance.candidates.yaml: check them with the verify-boards workflow first.

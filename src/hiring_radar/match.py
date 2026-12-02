@@ -73,8 +73,13 @@ def load_profile(path: str | Path | None) -> dict:
     profile = {k: (dict(v) if isinstance(v, dict) else v) for k, v in DEFAULT_PROFILE.items()}
     if path and Path(path).exists():
         overrides = yaml.safe_load(Path(path).read_text(encoding="utf-8")) or {}
+        # `inherit_roles: false` makes the profile's roles replace the (tech) defaults instead of merging,
+        # so a profile for another field (e.g. finance) does not also match "software engineer".
+        replace_roles = overrides.get("inherit_roles") is False
         for k, v in overrides.items():
-            if isinstance(v, dict) and isinstance(profile.get(k), dict):
+            if k == "roles" and replace_roles:
+                profile[k] = dict(v or {})
+            elif isinstance(v, dict) and isinstance(profile.get(k), dict):
                 profile[k] = {**profile[k], **v}
             else:
                 profile[k] = v

@@ -83,15 +83,17 @@ SEGMENT_TITLES = {"india": "🇮🇳 India (Bengaluru / remote)", "remote-global
                   "gig": "🧩 Gigs & contract"}
 
 
-def digest(matches: list[Match], run_date: date, per_segment: int = 8, sheet_url: str = "") -> list[str]:
+def digest(matches: list[Match], run_date: date, per_segment: int = 8, sheet_url: str = "",
+           label: str = "") -> list[str]:
     """Telegram messages (each under the size limit): best matches grouped by segment."""
     footer = f"📋 All matches: {sheet_url}" if sheet_url else ""
+    title = f"🎯 Hiring Radar · {label}" if label else "🎯 Hiring Radar"
     if not matches:
-        return [f"🎯 Hiring Radar {run_date}: no new matches today." + (f"\n{footer}" if footer else "")]
+        return [f"{title} {run_date}: no new matches today." + (f"\n{footer}" if footer else "")]
     by_seg: dict[str, list[Match]] = defaultdict(list)
     for m in matches:
         by_seg["gig" if "gig" in m.segments else m.segments[0]].append(m)
-    header = (f"🎯 Hiring Radar {run_date}: {len(matches)} new matches "
+    header = (f"{title} {run_date}: {len(matches)} new matches "
               + " · ".join(f"{k} {len(v)}" for k, v in by_seg.items()))
     blocks = [header]
     for seg in ("india", "remote-global", "gig"):
@@ -120,4 +122,22 @@ def digest(matches: list[Match], run_date: date, per_segment: int = 8, sheet_url
 
 
 def matches_for(state, run_date, companies_path, profile, include_backlog=False) -> list[Match]:
-    return rank(load_jobs(state, run_date, companies_path, include_backlog), profile)
+    """Rank the jobs of one snapshot, or of several: `state` and `companies_path` may be equal-length
+    lists of (state dir, board list) pairs, e.g. the finance feed reading state/finance and the tech
+    state. Reading only: each domain keeps its own boards and data. A snapshot missing for the day
+    (that domain's collect failed) is skipped; it is an error only if all are missing."""
+    states = state if isinstance(state, (list, tuple)) else [state]
+    companies = companies_path if isinstance(companies_path, (list, tuple)) else [companies_path]
+    if len(states) != len(companies):
+        raise ValueError("give one board list per state dir")
+    jobs, missing = [], []
+    for s, c in zip(states, companies):
+        try:
+            jobs += load_jobs(s, run_date, c, include_backlog)
+        except FileNotFoundError as exc:
+            missing.append(exc)
+    if len(missing) == len(states):
+        raise missing[0]
+    for exc in missing:
+        print(f"[warn] {exc}; matching the other snapshots only")
+    return rank(jobs, profile)

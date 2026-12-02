@@ -384,6 +384,17 @@ The owner's goal comes first: a daily alert of **new jobs they can act on**. The
 - **Gig domain filter:** a title that matches only the gig role must also name a profile `gig_domains` word (coding, Python, SQL, data and so on). The marketplaces post hundreds of language, medicine and voice projects.
 - **Next steps:** discovery should also accept boards that post remote-global jobs, not only India jobs. Then Workday for the GCCs.
 
+### 15.1 Second profile and domain: finance (2026-12-03)
+
+A second person's feed, for finance-operations roles (AP/AR, record-to-report, reporting, IB operations). It runs **in parallel with the tech radar and does not overlap with it**:
+
+- **Boards:** `data/companies.finance.yaml`, separate from `data/companies.yaml`. A company already tracked as tech is not repeated there.
+- **State:** `state/finance/` on the data branch (its own observations, descriptions, board runs and health). Tech metrics and the tech feed read only `state/` top-level tables, so finance postings never enter them.
+- **Matching reads both snapshots.** The finance feed passes `--state state/finance` and `--state state` (each with its board list), so finance roles at companies tracked as tech (State Street, Target, Razorpay…) reach it too. It only reads; no board is fetched twice and nothing is written across domains. A snapshot missing for the day is skipped with a warning.
+- **Profile:** `profiles/finance.yaml` locally (gitignored; `profiles/finance.example.yaml` is the committed template) and the `PROFILE_YAML_FINANCE` secret in CI. `inherit_roles: false` makes its `roles` replace the default tech roles instead of merging. `label` names the feed in the Telegram header.
+- **Delivery:** `TELEGRAM_CHAT_ID_FINANCE` (same bot) and `SHEET_WEBHOOK_URL_FINANCE` / `SHEET_SECRET_FINANCE` / `SHEET_URL_FINANCE` for a separate Google Sheet running `scripts/sheet_sync.gs`. All are optional: while unset, the job runs and logs counts only.
+- **CI:** a separate `finance` job in `daily.yml` (`needs: collect`, `if: always()`), on its own runner, so it has its own IP and Workday budget and runs even if the tech job failed.
+
 ## 16. Workday career sites (GCCs)
 
 Added 2026-11-28. Many global companies' India centres (GCCs) hire through Workday, which none of the Greenhouse, Lever or Ashby boards cover. The fetcher (`fetchers/workday.py`) reads the public JSON behind `<tenant>.wdN.myworkdayjobs.com/<site>`. The board token is `<tenant>.wdN/<site>`.

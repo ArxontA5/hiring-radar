@@ -93,3 +93,60 @@ def test_java_spring_postgres_keywords() -> None:
     assert m and "role: backend" in m.reasons[0]
     assert any("spring boot" in r and "postgresql" in r for r in m.reasons)
     assert score(job("JavaScript Developer"), PROFILE) is None  # 'java' must not match JavaScript
+
+
+# ----------------------------------------------------------------- finance profile (second domain)
+
+FINANCE_EXAMPLE = Path(__file__).resolve().parents[1] / "profiles" / "finance.example.yaml"
+
+
+def test_inherit_roles_false_replaces_tech_roles(tmp_path: Path) -> None:
+    p = tmp_path / "p.yaml"
+    p.write_text("inherit_roles: false\nroles:\n  ap_ar: [accounts payable]\n", encoding="utf-8")
+    assert load_profile(p)["roles"] == {"ap_ar": ["accounts payable"]}
+    p.write_text("roles:\n  ap_ar: [accounts payable]\n", encoding="utf-8")  # default: merge
+    assert {"backend", "ap_ar"} <= set(load_profile(p)["roles"])
+
+
+def test_finance_profile_matches_finance_titles_only() -> None:
+    fin = load_profile(FINANCE_EXAMPLE)
+    for title in ("Accounts Payable Analyst", "Assistant Manager - Record to Report", "GL Accountant",
+                  "Analyst, Trade Support"):
+        assert score(job(title, description="3+ years of experience. SAP, reconciliation."), fin), title
+    for title in ("Senior Manager - Finance", "Software Engineer", "Backend Engineer", "Finance Director"):
+        assert score(job(title), fin) is None, title
+    assert score(job("Accounts Payable Analyst", location="Chennai, India"), fin) is None
+    assert score(job("Accounts Payable Analyst", location="Remote - APAC"), fin) is None  # remote_global off
+    # the tech profile is unaffected
+    assert score(job("Accounts Payable Analyst"), PROFILE) is None
+    assert score(job("Backend Engineer"), PROFILE)
+
+
+def test_digest_label() -> None:
+    assert digest([], date(2026, 12, 3), label="Finance")[0].startswith("🎯 Hiring Radar · Finance 2026-12-03")
+    assert digest([], date(2026, 12, 3))[0].startswith("🎯 Hiring Radar 2026-12-03")
+
+
+def test_finance_feed_reads_both_snapshots(tmp_path: Path) -> None:
+    fin = load_profile(FINANCE_EXAMPLE)
+    at = datetime(2026, 12, 3, tzinfo=timezone.utc)
+    day = date(2026, 12, 3)
+    tech_cos, fin_cos = tmp_path / "tech.yaml", tmp_path / "fin.yaml"
+    tech_cos.write_text("- { company: Acme, boards: [{ platform: lever, token: acme }] }\n", encoding="utf-8")
+    fin_cos.write_text("- { company: Ledgerco, boards: [{ platform: lever, token: ledgerco }] }\n", encoding="utf-8")
+    SnapshotStore(tmp_path / "state").write_day(day, at, [
+        _posting("1", "Backend Engineer", "Bengaluru"), _posting("2", "Accounts Payable Analyst", "Bengaluru")],
+        [BoardRun("acme", "lever", "acme", "ok", 2, "", 1)])
+    SnapshotStore(tmp_path / "state" / "finance").write_day(day, at, [
+        _posting("3", "GL Accountant", "Bengaluru", "ledgerco")], [BoardRun("ledgerco", "lever", "ledgerco", "ok", 1, "", 1)])
+    both = matches_for([tmp_path / "state" / "finance", tmp_path / "state"], day, [fin_cos, tech_cos], fin,
+                       include_backlog=True)
+    assert sorted((m.job.company, m.job.title) for m in both) == [
+        ("Acme", "Accounts Payable Analyst"), ("Ledgerco", "GL Accountant")]
+    # the tech feed never sees the finance snapshot
+    tech = matches_for(tmp_path / "state", day, tech_cos, PROFILE, include_backlog=True)
+    assert [m.job.title for m in tech] == ["Backend Engineer"]
+    # a domain whose snapshot is missing today is skipped, not fatal
+    only = matches_for([tmp_path / "state" / "finance", tmp_path / "nope"], day, [fin_cos, tech_cos], fin,
+                       include_backlog=True)
+    assert [m.job.title for m in only] == ["GL Accountant"]

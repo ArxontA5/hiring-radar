@@ -106,6 +106,11 @@ def cmd_matches(args: argparse.Namespace) -> int:
     from .match import load_profile
 
     run_date = date.fromisoformat(args.date) if args.date else date.today()
+    args.state = args.state or ["state"]
+    args.companies = args.companies or ["data/companies.yaml"]
+    if len(args.state) != len(args.companies):
+        print("give one --companies per --state, in the same order", file=sys.stderr)
+        return 2
     profile = load_profile(args.profile)
     matches = matches_for(args.state, run_date, args.companies, profile, include_backlog=args.backlog)
     sheet_url, sheet_secret = os.getenv("SHEET_WEBHOOK_URL"), os.getenv("SHEET_SECRET")
@@ -135,7 +140,8 @@ def cmd_matches(args: argparse.Namespace) -> int:
             print(f"[{m.score:3}] {j.title} | {j.company} | {j.location.split(' | ')[0]} | {m.pay} | "
                   f"{'; '.join(m.reasons)}\n      {j.url}")
     if args.notify:
-        for msg in digest(matches, run_date, per_segment=args.per_segment, sheet_url=os.getenv("SHEET_URL", "")):
+        for msg in digest(matches, run_date, per_segment=args.per_segment, sheet_url=os.getenv("SHEET_URL", ""),
+                          label=str(profile.get("label") or "")):
             _notify(msg, silent=False)
     return 0
 
@@ -169,8 +175,10 @@ def main() -> None:
     health.set_defaults(func=cmd_health)
 
     mt = sub.add_parser("matches", help="rank today's new postings against your profile (personal feed)")
-    mt.add_argument("--companies", default="data/companies.yaml")
-    mt.add_argument("--state", default="state")
+    mt.add_argument("--companies", action="append",
+                    help="board list (repeat, one per --state); default data/companies.yaml")
+    mt.add_argument("--state", action="append",
+                    help="snapshot dir (repeat to match several domains' snapshots); default state")
     mt.add_argument("--profile", default=os.getenv("HIRING_RADAR_PROFILE", "profile.yaml"),
                     help="private profile YAML (gitignored); defaults apply if missing")
     mt.add_argument("--date", help="snapshot date (YYYY-MM-DD), default today")

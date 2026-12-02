@@ -1,0 +1,24 @@
+# Finance board candidates, NOT collected daily. Check them with the `verify-boards` workflow
+# (Actions -> verify-boards -> Run workflow); move the healthy ones into data/companies.finance.yaml.
+# Workday throttled the local check on 2026-12-03. Tokens are best guesses; some may be wrong or out of date.
+
+defaults:
+  discovered_via: manual-finance-2026-12-03
+
+companies:
+- { company: Walmart Global Tech, boards: [{ platform: workday, token: "walmart.wd5/WalmartExternal" }], tags: [finance, gcc, retail] }
+- { company: Fidelity Investments, boards: [{ platform: workday, token: "fmr.wd1/FidelityCareers" }], tags: [finance, gcc, asset-management] }
+- { company: BNY, boards: [{ platform: workday, token: "bnymellon.wd5/BNY_Careers" }], tags: [finance, gcc, banking] }
+- { company: Philips, boards: [{ platform: workday, token: "philips.wd3/jobs-and-careers" }], tags: [finance, gcc, healthcare] }
+- { company: Shell, boards: [{ platform: workday, token: "shell.wd3/ShellCareers" }], tags: [finance, gcc, energy] }
+- { company: 3M, boards: [{ platform: workday, token: "3m.wd1/Search" }], tags: [finance, gcc, industrial] }
+- { company: Diageo, boards: [{ platform: workday, token: "diageo.wd3/Diageo_Careers" }], tags: [finance, gcc, consumer] }
+- { company: Accenture, boards: [{ platform: workday, token: "accenture.wd103/AccentureCareers" }], tags: [finance, services] }
+- { company: S&P Global, boards: [{ platform: workday, token: "spgi.wd5/SPGI_Careers" }], tags: [finance, gcc, financial-data] }
+- { company: BlackRock, boards: [{ platform: workday, token: "blackrock.wd1/BlackRock_Professional" }], tags: [finance, gcc, asset-management] }
+- { company: Franklin Templeton, boards: [{ platform: workday, token: "franklintempleton.wd5/Primary-External-1" }], tags: [finance, gcc, asset-management] }
+- { company: Citi, boards: [{ platform: workday, token: "citi.wd5/2" }], tags: [finance, gcc, banking] }
+- { company: Broadridge, boards: [{ platform: workday, token: "broadridge.wd5/Careers" }], tags: [finance, gcc, financial-services] }
+- { company: TransUnion, boards: [{ platform: workday, token: "transunion.wd5/TransUnion" }], tags: [finance, gcc, financial-data] }
+- { company: AstraZeneca, boards: [{ platform: workday, token: "astrazeneca.wd3/Careers" }], tags: [finance, gcc, pharma] }
+- { company: Volvo Group, boards: [{ platform: workday, token: "volvogroup.wd3/VolvoGroupCareers" }], tags: [finance, gcc, automotive] }
