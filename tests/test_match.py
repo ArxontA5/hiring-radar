@@ -116,7 +116,8 @@ def test_finance_profile_matches_finance_titles_only() -> None:
     for title in ("Senior Manager - Finance", "Software Engineer", "Backend Engineer", "Finance Director"):
         assert score(job(title), fin) is None, title
     assert score(job("Accounts Payable Analyst", location="Chennai, India"), fin) is None
-    assert score(job("Accounts Payable Analyst", location="Remote - APAC"), fin) is None  # remote_global off
+    assert score(job("Accounts Payable Analyst", location="Remote - APAC"), fin)  # remote roles open to India
+    assert score(job("Accounts Payable Analyst", location="Remote - USA"), fin) is None
     # the tech profile is unaffected
     assert score(job("Accounts Payable Analyst"), PROFILE) is None
     assert score(job("Backend Engineer"), PROFILE)
