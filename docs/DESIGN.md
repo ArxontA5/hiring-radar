@@ -327,8 +327,9 @@ hiring-radar/
 |---|---|---|---|
 | M1 | Fetchers (GH/Lever/Ashby), canonical model, Parquet store, 33 seed companies, daily workflow, run log, board health | Daily run stores snapshots; tests pass | ✅ 2026-11-27 |
 | M1b | Provenance tags: `source` on observations, `discovered_via` on boards (§4.2) | Columns present from the second live day on | ✅ 2026-11-28 |
-| **M2** | **Discovery** (§4.1): aggregator lists → India check → `candidates.csv` → review PR; native **Workday** fetcher | First discovery PR merged; 150+ India boards tracked | Next |
-| M3 | Diff engine + lifecycle events (§5.2) **+ backfill import** from open-jobs-data (§5.5) | State-machine tests pass; events back to 2026-08-03 for mapped companies | |
+| M2 | Discovery (§4.1): aggregator lists → India check → `candidates.csv` → review PR; native Workday fetcher | First discovery PR merged; 150+ India boards tracked | ✅ 2026-11-28 (PR #5; 172 boards by 2026-12-03) |
+| M2b | Second domain (finance, §15.1); Workday collected locally (§16.1); Oracle, Eightfold and SuccessFactors fetchers (§16.2–16.3) | Finance feed delivering; 17 finance employers | ✅ 2026-12-03 |
+| **M3** | **Diff engine** + lifecycle events (§5.2) **+ backfill import** from open-jobs-data (§5.5) | State-machine tests pass; events back to 2026-08-03 for mapped companies | Next |
 | M4 | Enrichment (city, role, seniority, skills) + 200-posting eval | Precision/recall table in README | |
 | M5 | Metrics + Kaplan–Meier + Evidence.dev dashboard + first public dataset release | Dashboard live on Pages | |
 | M6 | Scale to 300+ boards, weekly digest, storage move off git (HF/R2) | 4 consecutive weekly releases | |
