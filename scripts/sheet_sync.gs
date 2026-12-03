@@ -2,7 +2,8 @@
 /**
  * Hiring Radar -> Google Sheet sync and dashboard (design §17).
  *
- * Install: paste into the sheet's Extensions -> Apps Script, set SECRET, run `buildDashboard` once
+ * Install: paste into the sheet's Extensions -> Apps Script, set SECRET (and PROFILE = 'finance' for the
+ * finance feed's sheet, whose secrets are SHEET_*_FINANCE), run `buildDashboard` once
  * (it also runs `setup`), then Deploy -> New deployment -> Web app (Execute as: Me, Who has access:
  * Anyone). Put the web app URL and SECRET in the repo's SHEET_WEBHOOK_URL / SHEET_SECRET secrets.
  * After editing this script later, use Deploy -> Manage deployments -> edit -> New version, which
@@ -29,8 +30,10 @@ const FOLLOW_UP_DAYS = 10;
 // Dates are written in the sheet's own time zone, pinned here; a mismatch with the script's zone
 // shifted script-written dates back a day (2026-11-28) and broke the per-day counts.
 const TIME_ZONE = 'Asia/Kolkata';
+// Which feed this sheet belongs to: picks the skills panel below. 'tech' (default) or 'finance'.
+const PROFILE = 'tech';
 // Skills-in-demand panel: label and RE2 regex over the Skills column (the matcher's skill words).
-const SKILLS = [
+const TECH_SKILLS = [
   ['Python', '\\bpython\\b'], ['Java', '\\bjava\\b'], ['Spring / Spring Boot', '\\bspring\\b'],
   ['Hibernate / JPA', '\\b(hibernate|jpa)\\b'], ['SQL', '\\bsql\\b'], ['Postgres', '\\bpostgres'],
   ['DuckDB', 'duckdb'], ['Airflow', 'airflow'], ['dbt', '\\bdbt\\b'], ['Spark', '\\bspark\\b'],
@@ -39,6 +42,16 @@ const SKILLS = [
   ['APIs', '\\bapi\\b'], ['AWS', '\\baws\\b'], ['GCP', '\\bgcp\\b'], ['Docker', 'docker'],
   ['GitHub Actions', 'github actions'], ['LLM', '\\bllm\\b'], ['RAG', '\\brag\\b'], ['LangChain', 'langchain'],
 ];
+// Matches the skills in profiles/finance.example.yaml.
+const FINANCE_SKILLS = [
+  ['SAP / S/4HANA / FICO', '\\bsap\\b|s/4hana|\\bfico\\b'], ['Oracle', 'oracle'], ['Trintech / Cadency', 'trintech|cadency'],
+  ['BlackLine', 'blackline'], ['Reconciliation', 'reconciliation'], ['Month-end close', 'month[- ]end'],
+  ['General ledger', 'general ledger'], ['IFRS / GAAP / Ind AS', '\\bifrs\\b|gaap|ind as'], ['CECL', '\\bcecl\\b'],
+  ['Audit', '\\baudit\\b'], ['Internal controls / SOX', 'internal controls|\\bsox\\b'], ['Excel', '\\bexcel\\b'],
+  ['Power BI', 'power bi'], ['Tableau', 'tableau'], ['Python', '\\bpython\\b'], ['KNIME', 'knime'],
+  ['Multi-currency', 'multi-currency'], ['Intercompany', 'intercompany'], ['Ageing', 'ageing|aging'],
+];
+const SKILLS = PROFILE === 'finance' ? FINANCE_SKILLS : TECH_SKILLS;
 
 function letter_(h) { return String.fromCharCode(65 + COL[h]); }
 
