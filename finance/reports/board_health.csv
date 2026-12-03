@@ -1,5 +1,9 @@
 company_slug,platform,board_token,last_status,last_run_date,consecutive_not_found,last_ok_date,postings_last_ok,dead
-3m,workday,3m.wd1/Search,error,2026-12-03,0,,,False
-applied-materials,workday,amat.wd1/External,error,2026-12-03,0,,,False
-danaher,workday,danaher.wd1/DanaherJobs,error,2026-12-03,0,,,False
-invesco,workday,invesco.wd1/IVZ,error,2026-12-03,0,,,False
+3m,workday,3m.wd1/Search,error,2026-12-02,0,,,False
+applied-materials,workday,amat.wd1/External,error,2026-12-02,0,,,False
+danaher,workday,danaher.wd1/DanaherJobs,error,2026-12-02,0,,,False
+invesco,workday,invesco.wd1/IVZ,error,2026-12-02,0,,,False
+nium,lever,nium,ok,2026-12-03,0,2026-12-03,37,False
+payoneer,greenhouse,payoneer,ok,2026-12-03,0,2026-12-03,96,False
+tide,greenhouse,tide,ok,2026-12-03,0,2026-12-03,101,False
+toast,greenhouse,toast,ok,2026-12-03,0,2026-12-03,282,False
