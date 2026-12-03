@@ -146,3 +146,14 @@ def test_board_over_time_budget_fails_instead_of_storing_partial(monkeypatch) ->
         lambda r: httpx.Response(200, json={"facets": FACETS, "total": 99, "jobPostings": [_job(1)] * 20})))
     with pytest.raises(TimeoutError):
         workday.fetch(client, _board())
+
+
+def test_shared_host_token() -> None:
+    tok = "wd1.myworkdaysite/wf/WellsFargoJobs"
+    assert workday.parse_token(tok) == ("wf", "wd1", "WellsFargoJobs")
+    assert workday._api_url(tok) == "https://wd1.myworkdaysite.com/wday/cxs/wf/WellsFargoJobs/jobs"
+    assert workday.site_url(tok) == "https://wd1.myworkdaysite.com/recruiting/wf/WellsFargoJobs"
+    # the usual form is unchanged
+    assert workday._api_url(TOKEN) == "https://acme.wd5.myworkdayjobs.com/wday/cxs/acme/AcmeCareers/jobs"
+    with pytest.raises(ValueError):
+        workday.parse_token("wd1.myworkdaysite/onlytenant")

@@ -406,6 +406,11 @@ Banks such as Goldman Sachs and JPMorgan run their careers sites on Oracle Recru
 - An unknown site number answers 400, which is treated as not found.
 - To find a company's host and site number, open its careers page; apply links contain `.../hcmUI/CandidateExperience/<lang>/sites/<site>`.
 - First boards: Goldman Sachs `hdpc.fa.us2.oraclecloud.com/LateralHiring` (135 India jobs) and JPMorgan `jpmc.fa.oraclecloud.com/CX_1001` (251).
+- Other banks checked on 2026-12-03:
+  - Wells Fargo is on Workday's shared host. The Workday fetcher now accepts `wdN.myworkdaysite/<tenant>/<site>` tokens, e.g. `wd1.myworkdaysite/wf/WellsFargoJobs`.
+  - Deutsche Bank is on Workday (`db.wd3/DBWebsite`).
+  - HSBC's system could not be confirmed.
+  - Morgan Stanley's Eightfold job API refuses automated reads ("Not authorized"), so it is left out.
 
 ### 16.1 Workday is collected locally (2026-12-03)
 

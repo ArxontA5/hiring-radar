@@ -40,24 +40,35 @@ _run_started: float | None = None
 THROTTLED_BOARDS_TO_STOP = 2
 _throttled_in_a_row = 0
 TOKEN_RE = re.compile(r"^(?P<tenant>[\w-]+)\.(?P<wd>wd\d+)/(?P<site>[\w-]+)$")
+# Some employers use Workday's shared host instead: <wdN>.myworkdaysite.com/recruiting/<tenant>/<site>
+# (e.g. Wells Fargo). Token: `wdN.myworkdaysite/<tenant>/<site>`.
+SITE_TOKEN_RE = re.compile(r"^(?P<wd>wd\d+)\.myworkdaysite/(?P<tenant>[\w-]+)/(?P<site>[\w-]+)$")
 POSTED_RE = re.compile(r"posted\s+(today|yesterday|(\d+)\+?\s+days?\s+ago)", re.I)
 
 
 def parse_token(token: str) -> tuple[str, str, str]:
-    m = TOKEN_RE.match(token.strip())
+    m = TOKEN_RE.match(token.strip()) or SITE_TOKEN_RE.match(token.strip())
     if not m:
-        raise ValueError(f"workday token must look like tenant.wdN/site, got {token!r}")
+        raise ValueError(f"workday token must look like tenant.wdN/site or wdN.myworkdaysite/tenant/site, "
+                         f"got {token!r}")
     return m["tenant"], m["wd"], m["site"]
+
+
+def _shared_host(token: str) -> bool:
+    return bool(SITE_TOKEN_RE.match(token.strip()))
 
 
 def site_url(token: str) -> str:
     tenant, wd, site = parse_token(token)
+    if _shared_host(token):
+        return f"https://{wd}.myworkdaysite.com/recruiting/{tenant}/{site}"
     return f"https://{tenant}.{wd}.myworkdayjobs.com/{site}"
 
 
 def _api_url(token: str) -> str:
     tenant, wd, site = parse_token(token)
-    return f"https://{tenant}.{wd}.myworkdayjobs.com/wday/cxs/{tenant}/{site}/jobs"
+    host = f"{wd}.myworkdaysite.com" if _shared_host(token) else f"{tenant}.{wd}.myworkdayjobs.com"
+    return f"https://{host}/wday/cxs/{tenant}/{site}/jobs"
 
 
 def _post(client: httpx.Client, url: str, facets: dict, offset: int) -> dict[str, Any]:
