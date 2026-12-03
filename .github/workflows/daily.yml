@@ -4,6 +4,11 @@ on:
   schedule:
     - cron: "30 1 * * *" # 07:00 IST daily
   workflow_dispatch:
+    inputs:
+      finance_only:
+        description: "Run only the finance job (skip tech collection and the tech digest)"
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -15,6 +20,7 @@ concurrency:
 
 jobs:
   collect:
+    if: ${{ !inputs.finance_only }} # always runs on the schedule (inputs are empty there)
     runs-on: ubuntu-latest
     timeout-minutes: 60 # Himalayas ~11 min; Workday capped at 25 min (RUN_BUDGET_S)
     env:
