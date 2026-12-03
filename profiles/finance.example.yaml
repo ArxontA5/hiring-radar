@@ -25,5 +25,5 @@ skills: [sap, s/4hana, sap fico, fico, trintech, cadency, blackline, oracle, rec
          excel, power bi, tableau, python, knime, multi-currency, intercompany, ageing, aging]
 # "manager" is left out on purpose so "Assistant Manager - Accounts Payable" still matches.
 exclude_titles: [intern, internship, director, head of, vp, vice president, chief, cfo, senior manager,
-                 general manager, controller, partner, sales, marketing, recruiter, engineer, developer,
+                 general manager, controller, partner, sales, marketing, recruiter, engineer, engineering, developer, key accounts, product, solutions consultant,
                  software, designer, legal, counsel]
