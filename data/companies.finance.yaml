@@ -18,6 +18,13 @@ companies:
 # --- Oracle Recruiting Cloud (banks): collected in CI. Token: <host>.oraclecloud.com/<site number> ---
 - { company: Goldman Sachs, discovered_via: manual-finance-2026-12-03, boards: [{ platform: oracle, token: "hdpc.fa.us2.oraclecloud.com/LateralHiring" }], tags: [finance, gcc, banking] }  # 135 India jobs
 - { company: JPMorgan Chase, discovered_via: manual-finance-2026-12-03, boards: [{ platform: oracle, token: "jpmc.fa.oraclecloud.com/CX_1001" }], tags: [finance, gcc, banking] }  # 251 India jobs
+- { company: Kotak Mahindra Bank, discovered_via: manual-finance-2026-12-03, boards: [{ platform: oracle, token: "hcbt.fa.em2.oraclecloud.com/CX" }], tags: [finance, india-hq, banking] }  # 1,500+ India jobs, 34 finance-role matches
+- { company: EXL, discovered_via: manual-finance-2026-12-03, boards: [{ platform: oracle, token: "fa-ewjt-saasfaprod1.fa.ocs.oraclecloud.com/CX_2" }], tags: [finance, services, f-and-a-outsourcing] }  # 1,500+ India jobs, 62 matches
+- { company: Oracle, discovered_via: manual-finance-2026-12-03, boards: [{ platform: oracle, token: "eeho.fa.us2.oraclecloud.com/jobsearch" }], tags: [finance, gcc] }  # 468 India jobs; its finance org hires in Bengaluru
+
+# --- Other bank career systems, read only through routes their robots.txt allows (design 16.3) ---
+- { company: Morgan Stanley, discovered_via: manual-finance-2026-12-03, boards: [{ platform: eightfold, token: "morganstanley.eightfold.ai/morganstanley.com" }], tags: [finance, gcc, banking] }  # 82 India jobs
+- { company: HSBC, discovered_via: manual-finance-2026-12-03, boards: [{ platform: successfactors, token: "apply.careers.hsbc.com" }], tags: [finance, gcc, banking] }  # 158 India jobs, via sitemap
 
 # --- Workday: GitHub's runners are refused by Workday, so these are collected by the local job
 # (scripts/local_workday.ps1) into finance-workday/ on the data branch ---

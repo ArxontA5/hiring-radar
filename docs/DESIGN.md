@@ -397,6 +397,14 @@ A second person's feed, for finance-operations roles (AP/AR, record-to-report, r
 
 ## 16. Workday career sites (GCCs)
 
+### 16.3 Refusals: what we do and don't do (2026-12-03)
+
+When a source refuses us, we look for a route the site itself offers to automated clients, and we check robots.txt before using it. We never fake browser headers, rotate IPs or proxies, scrape behind a login, or use any path that robots.txt disallows.
+
+- **Workday refuses GitHub's runners.** Its boards are collected from the owner's PC instead (§16.1).
+- **Morgan Stanley (Eightfold).** The old `/api/apply/v2/jobs` endpoint answers "Not authorized for PCSX": the site has moved to Eightfold's newer search, and its own careers page uses `/api/pcsx/search`. robots.txt allows both `/api/pcsx` and `/api/apply`. `fetchers/eightfold.py` uses `/api/pcsx/search` with `location=India`, 10 jobs per page and a 1 s pause.
+- **HSBC (SAP SuccessFactors, `apply.careers.hsbc.com`).** robots.txt disallows `/services/`, where the RSS feeds live, so they are not used. `fetchers/successfactors.py` reads `/sitemap.xml` instead, which robots.txt allows: one request a day. India jobs are the URLs ending in an Indian state code and a 6-digit PIN code, and titles are rebuilt from the URL words. (One RSS request was made by hand on 2026-12-03 before robots.txt was read; it is not used.)
+
 ### 16.2 Oracle Recruiting Cloud (2026-12-03)
 
 Banks such as Goldman Sachs and JPMorgan run their careers sites on Oracle Recruiting Cloud. Those sites call a public, unauthenticated search API: `GET https://<host>/hcmRestApi/resources/latest/recruitingCEJobRequisitions?onlyData=true&finder=findReqs;siteNumber=<site>,...`.

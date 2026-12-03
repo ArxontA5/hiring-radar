@@ -24,7 +24,7 @@ from ..models import Board, Posting
 from .base import FETCH_RETRY_STATUS, BoardNotFound, parse_iso
 
 PAGE_SIZE = 25  # the API's usual maximum
-MAX_PAGES = 60  # 1,500 India jobs per site is far beyond any employer's open roles
+MAX_PAGES = 120  # 3,000 India jobs; Kotak and EXL list more than 1,500 (2026-12-03)
 PAGE_DELAY_S = 1.0
 TOKEN_RE = re.compile(r"^(?P<host>[a-z0-9.-]+\.oraclecloud\.com)/(?P<site>[\w-]+)$", re.I)
 EXPAND = "requisitionList.secondaryLocations"
