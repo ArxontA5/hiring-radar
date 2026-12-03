@@ -1,10 +1,16 @@
 # Hiring Radar 📡
 
-An open, **India-first record of tech hiring over time**, built from companies' own public job board APIs (Greenhouse, Lever, Ashby).
+An open, **India-first record of tech hiring over time**, built from companies' own public job board APIs (Greenhouse, Lever, Ashby, Workday, Oracle Recruiting Cloud, Eightfold, SuccessFactors) and public remote job boards.
 
 Most job trackers show **what is open right now**. Hiring Radar keeps a daily history, so it can answer how *hiring changes*: who is accelerating, who is freezing, how long roles stay open, and which skills are rising in Bengaluru, Hyderabad, Pune and remote-India.
 
-> **Status: M1 done, M2 (discovery) next.** Daily snapshots of 33 companies (5.5k postings) are being recorded with provenance tags. Discovery from open board lists, a Workday fetcher, the lifecycle diff with a 4-month backfill, enrichment and the dashboard follow; see [the plan](docs/DESIGN.md#12-milestones).
+> **Status (2026-12-03): M1 done, M2 (discovery and Workday) in place, M3 (lifecycle diff) next.**
+> - **Tech radar:** daily snapshots of 170 companies (172 boards, about 14.6k postings a day), with provenance tags. Discovery proposes new India boards from open board lists every day.
+> - **Workday:** Workday refuses GitHub's runners, so its 23 boards are collected on the owner's PC each morning ([§16.1](docs/DESIGN.md#161-workday-is-collected-locally-2026-12-03)).
+> - **Finance domain:** a separate board list of 17 employers (banks, finance GCCs and fintechs), with its own snapshots and personal feed ([Profiles & domains](#profiles--domains)).
+> - **Personal feeds:** each feed has its own Telegram digest and Google Sheet tracker.
+>
+> Next come the lifecycle diff with a 4-month backfill, enrichment and the dashboard; see [the plan](docs/DESIGN.md#12-milestones).
 
 ## How it works
 
