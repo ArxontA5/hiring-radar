@@ -9,14 +9,15 @@ india_remote: true
 remote_global: false            # finance ops roles abroad almost always need local work rights
 gigs: false
 min_pay: {}                     # Indian postings rarely state pay; keep everything
-min_score: 40
+min_score: 30                   # Workday lists carry no descriptions (no skill/years points): keep "Senior Analyst" roles
 roles:                          # matched against job titles
   ap_ar: [accounts payable, accounts receivable, ap, ar, p2p, procure to pay, o2c, order to cash,
           billing, collections, credit control, cash application, invoice, invoicing]
   r2r: [record to report, r2r, general ledger, gl, reconciliation, reconciliations, month end,
-        month-end, accounting, accountant, bookkeeping, intercompany]
+        month-end, accounting, accountant, accounts, finance and accounts, bookkeeping, intercompany]
   reporting: [financial reporting, financial analyst, finance analyst, fp&a, mis, finance operations,
-              finance associate, finance executive, fund accounting, finance specialist]
+              finance associate, finance executive, fund accounting, finance specialist,
+              treasury analyst, treasury operations, cash operations, cash management, costing analyst]
   ib_ops: [investment banking operations, trade support, settlements, settlement, clearing, custody,
            corporate actions, kyc, aml, middle office, back office]
 skills: [sap, s/4hana, sap fico, fico, trintech, cadency, blackline, oracle, reconciliation, month-end,
