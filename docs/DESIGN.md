@@ -397,6 +397,15 @@ A second person's feed, for finance-operations roles (AP/AR, record-to-report, r
 
 ## 16. Workday career sites (GCCs)
 
+### 16.1 Workday is collected locally (2026-12-03)
+
+Workday refuses GitHub's runners: from 2026-11-30 on, all 23 tech Workday boards failed in CI every day with 429s and the circuit breaker, and the same happened in the `verify-boards` runs. Slower pacing does not help, because the refusal applies to the runners' shared cloud network, not to how fast we ask. Rotating IPs to get around it was ruled out.
+
+- CI runs `hiring-radar run --skip-platforms workday` for both domains.
+- `scripts/local_workday.ps1` runs on the owner's PC every day at 06:00 IST, before CI. It is a Windows scheduled task (`scripts/register_local_workday.ps1`), runs only while the owner is signed in, and catches up if the PC was off at 06:00. It collects only the Workday boards, about 27, sequentially with the usual pacing, into `workday/` (tech) and `finance-workday/` (finance) on the data branch, and pushes them with the owner's git credentials.
+- The matchers read these folders alongside the CI snapshots (`matches` takes repeated `--state`). If the PC was off, that day's Workday snapshot is missing and is skipped with a warning. Its jobs are not lost: the Sheet sync covers every open match, and the next run's "new" compares against all earlier days.
+- Both CI commit steps and the local script pull with rebase before pushing, and retry. They write different folders, so a rebase cannot conflict.
+
 Added 2026-11-28. Many global companies' India centres (GCCs) hire through Workday, which none of the Greenhouse, Lever or Ashby boards cover. The fetcher (`fetchers/workday.py`) reads the public JSON behind `<tenant>.wdN.myworkdayjobs.com/<site>`. The board token is `<tenant>.wdN/<site>`.
 
 - **India only.** The first request reads the site's facets. The fetcher selects the country value "India" and pages through only those jobs, 20 per page. Sites without a country facet (NVIDIA, Intel, PayPal) fall back to the Indian values of a city-level location facet. Multi-location jobs whose first location is abroad are kept and labelled "X (+ India, N locations)".

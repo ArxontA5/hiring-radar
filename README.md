@@ -64,6 +64,8 @@ hiring-radar matches --state state/finance --companies data/companies.finance.ya
   --profile profiles/finance.yaml --backlog --show
 ```
 
+**Workday boards are collected on the owner's PC.** Workday refuses GitHub's runners, so CI skips Workday, and `scripts/local_workday.ps1` collects those boards every morning into `workday/` and `finance-workday/` on the data branch. To set it up on a Windows PC with the repo's `.venv` and push access, run `powershell -NoProfile -ExecutionPolicy Bypass -File scripts\register_local_workday.ps1`. Its log is at `%LOCALAPPDATA%\hiring-radar\local_workday.log`. See [design §16.1](docs/DESIGN.md#161-workday-is-collected-locally-2026-12-03).
+
 The finance feed also *reads* the tech snapshot (finance roles at State Street, Target, Razorpay and so on). Each company is still listed and fetched in one domain only, and nothing is written across domains.
 
 ## Provenance & credits

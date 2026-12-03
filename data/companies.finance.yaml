@@ -9,6 +9,14 @@ defaults:
   discovered_via: manual-finance-2026-12-03
 
 companies:
+# --- Greenhouse / Lever: collected in CI (verified 2026-12-03 with India finance/AML/reconciliation roles) ---
+- { company: Nium, discovered_via: manual-finance-2026-12-03, boards: [{ platform: lever, token: nium }], tags: [finance, fintech, payments] }
+- { company: Tide, discovered_via: manual-finance-2026-12-03, boards: [{ platform: greenhouse, token: tide }], tags: [finance, fintech] }
+- { company: Toast, discovered_via: manual-finance-2026-12-03, boards: [{ platform: greenhouse, token: toast }], tags: [finance, fintech] }
+- { company: Payoneer, discovered_via: manual-finance-2026-12-03, boards: [{ platform: greenhouse, token: payoneer }], tags: [finance, fintech, payments] }
+
+# --- Workday: GitHub's runners are refused by Workday, so these are collected by the local job
+# (scripts/local_workday.ps1) into finance-workday/ on the data branch ---
 - { company: Danaher, boards: [{ platform: workday, token: "danaher.wd1/DanaherJobs" }], tags: [finance, gcc, healthcare] }
 - { company: Invesco, boards: [{ platform: workday, token: "invesco.wd1/IVZ" }], tags: [finance, gcc, asset-management] }
 - { company: Applied Materials, boards: [{ platform: workday, token: "amat.wd1/External" }], tags: [finance, gcc, semiconductors] }

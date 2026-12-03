@@ -33,6 +33,11 @@ def cmd_run(args: argparse.Namespace) -> int:
     boards = load_boards(args.companies)
     if args.only:
         boards = [b for b in boards if b.company_slug in set(args.only.split(","))]
+    # Workday refuses GitHub's runners, so CI skips it and a local job collects it into its own state dir.
+    if args.platforms:
+        boards = [b for b in boards if b.platform in set(args.platforms.split(","))]
+    if args.skip_platforms:
+        boards = [b for b in boards if b.platform not in set(args.skip_platforms.split(","))]
     stats = collect(
         boards,
         SnapshotStore(args.state),
@@ -157,6 +162,8 @@ def main() -> None:
     run.add_argument("--state", default="state")
     run.add_argument("--date", help="override run date (YYYY-MM-DD), mainly for backfills/tests")
     run.add_argument("--only", help="comma-separated company slugs to fetch")
+    run.add_argument("--platforms", help="comma-separated platforms to fetch (e.g. workday); default all")
+    run.add_argument("--skip-platforms", help="comma-separated platforms to leave out (e.g. workday)")
     run.add_argument("--max-fail-ratio", type=float, default=0.5)
     run.add_argument("--dead-after", type=int, default=3, help="consecutive 404 runs before a board is dead")
     run.set_defaults(func=cmd_run)

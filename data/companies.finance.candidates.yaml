@@ -21,3 +21,5 @@ companies:
 - { company: TransUnion, boards: [{ platform: workday, token: "transunion.wd5/TransUnion" }], tags: [finance, gcc, financial-data] }
 - { company: AstraZeneca, boards: [{ platform: workday, token: "astrazeneca.wd3/Careers" }], tags: [finance, gcc, pharma] }
 - { company: Volvo Group, boards: [{ platform: workday, token: "volvogroup.wd3/VolvoGroupCareers" }], tags: [finance, gcc, automotive] }
+- { company: Zuora, boards: [{ platform: greenhouse, token: zuora }], tags: [finance, saas] }  # answers; no finance titles open on 2026-12-03
+- { company: Tower Research Capital, boards: [{ platform: greenhouse, token: towerresearchcapital }], tags: [finance, trading] }  # answers; no finance titles open on 2026-12-03

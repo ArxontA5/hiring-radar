@@ -44,8 +44,9 @@ jobs:
 
       - run: pip install .
 
+      # Workday refuses GitHub's runners: its boards are collected by scripts/local_workday.ps1 into workday/.
       - name: Collect
-        run: hiring-radar run --state state
+        run: hiring-radar run --state state --skip-platforms workday
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
@@ -63,7 +64,8 @@ jobs:
           SHEET_URL: ${{ secrets.SHEET_URL }}
         run: |
           if [ -n "$PROFILE_YAML" ]; then printf '%s\n' "$PROFILE_YAML" > profile.yaml; fi
-          hiring-radar matches --state state --notify
+          hiring-radar matches --state state --companies data/companies.yaml \
+            --state state/workday --companies data/companies.yaml --notify
 
       - name: Board health
         if: always()
@@ -93,7 +95,9 @@ jobs:
           git add -A
           git diff --cached --quiet && { echo "nothing to commit"; exit 0; }
           git commit -m "data: snapshot $(date -u +%F)"
-          git push origin data
+          # the local Workday job and the finance job push to other folders of the same branch
+          for i in 1 2 3; do git pull --rebase origin data && git push origin data && exit 0; sleep 15; done
+          exit 1
 
   # Finance domain: its own board list (data/companies.finance.yaml), its own state dir (state/finance)
   # and its own profile + delivery secrets, so it never mixes with the tech radar. Runs on a separate
@@ -124,8 +128,10 @@ jobs:
 
       - run: pip install .
 
+      # A failed finance collection is recorded but must not mark the whole (tech) run as failed.
       - name: Collect finance boards
-        run: hiring-radar run --companies data/companies.finance.yaml --state state/finance
+        continue-on-error: true
+        run: hiring-radar run --companies data/companies.finance.yaml --state state/finance --skip-platforms workday
 
       - name: Finance matches
         if: always()
@@ -139,9 +145,12 @@ jobs:
         run: |
           if [ -z "$PROFILE_YAML_FINANCE" ]; then echo "PROFILE_YAML_FINANCE not set; skipping"; exit 0; fi
           mkdir -p profiles && printf '%s\n' "$PROFILE_YAML_FINANCE" > profiles/finance.yaml
-          # also reads (never writes) today's tech snapshot: finance roles at State Street, Target, Razorpay...
+          # Reads (never writes) four snapshots: finance (CI + local Workday) and tech (CI + local Workday),
+          # so finance roles at tech-listed companies (State Street, Target, Razorpay...) reach this feed too.
           hiring-radar matches --state state/finance --companies data/companies.finance.yaml \
+            --state state/finance-workday --companies data/companies.finance.yaml \
             --state state --companies data/companies.yaml \
+            --state state/workday --companies data/companies.yaml \
             --profile profiles/finance.yaml --notify
 
       - name: Finance board health
@@ -170,5 +179,5 @@ jobs:
           git add -A finance
           git diff --cached --quiet && { echo "nothing to commit"; exit 0; }
           git commit -m "data: finance snapshot $(date -u +%F)"
-          git pull --rebase origin data || true
-          git push origin data
+          for i in 1 2 3; do git pull --rebase origin data && git push origin data && exit 0; sleep 15; done
+          exit 1
