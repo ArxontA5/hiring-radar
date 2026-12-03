@@ -6,7 +6,7 @@ inherit_roles: false            # replace the default tech roles instead of addi
 experience_years: [2, 5]        # jobs asking for more than max+1 years are dropped
 onsite_cities: [bengaluru]
 india_remote: true
-remote_global: false            # finance ops roles abroad almost always need local work rights
+remote_global: true             # remote roles open to India (US/UK/EU-only ones are filtered out)
 gigs: false
 min_pay: {}                     # Indian postings rarely state pay; keep everything
 min_score: 30                   # Workday lists carry no descriptions (no skill/years points): keep "Senior Analyst" roles
