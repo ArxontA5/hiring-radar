@@ -17,7 +17,9 @@ roles:                          # matched against job titles
         month-end, accounting, accountant, accounts, finance and accounts, bookkeeping, intercompany]
   reporting: [financial reporting, financial analyst, finance analyst, fp&a, mis, finance operations,
               finance associate, finance executive, fund accounting, finance specialist,
-              treasury analyst, treasury operations, cash operations, cash management, costing analyst]
+              treasury analyst, treasury operations, cash operations, cash management, costing analyst,
+              controllers, product control, product controller, product controllers, regulatory reporting,
+              reg reporting, investment accounting, valuation control, regulatory controllers]
   ib_ops: [investment banking operations, trade support, settlements, settlement, clearing, custody,
            corporate actions, kyc, aml, middle office, back office]
 skills: [sap, s/4hana, sap fico, fico, trintech, cadency, blackline, oracle, reconciliation, month-end,
@@ -25,5 +27,6 @@ skills: [sap, s/4hana, sap fico, fico, trintech, cadency, blackline, oracle, rec
          excel, power bi, tableau, python, knime, multi-currency, intercompany, ageing, aging]
 # "manager" is left out on purpose so "Assistant Manager - Accounts Payable" still matches.
 exclude_titles: [intern, internship, director, head of, vp, vice president, chief, cfo, senior manager,
-                 general manager, controller, partner, sales, marketing, recruiter, engineer, engineering, developer, key accounts, product, solutions consultant,
+                 general manager, financial controller, partner, sales, marketing, recruiter, engineer, engineering, developer, key accounts, solutions consultant,
+                 product manager, product analyst, product lead, product owner, product implementation,
                  software, designer, legal, counsel]

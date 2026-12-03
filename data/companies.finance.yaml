@@ -15,6 +15,10 @@ companies:
 - { company: Toast, discovered_via: manual-finance-2026-12-03, boards: [{ platform: greenhouse, token: toast }], tags: [finance, fintech] }
 - { company: Payoneer, discovered_via: manual-finance-2026-12-03, boards: [{ platform: greenhouse, token: payoneer }], tags: [finance, fintech, payments] }
 
+# --- Oracle Recruiting Cloud (banks): collected in CI. Token: <host>.oraclecloud.com/<site number> ---
+- { company: Goldman Sachs, discovered_via: manual-finance-2026-12-03, boards: [{ platform: oracle, token: "hdpc.fa.us2.oraclecloud.com/LateralHiring" }], tags: [finance, gcc, banking] }  # 135 India jobs
+- { company: JPMorgan Chase, discovered_via: manual-finance-2026-12-03, boards: [{ platform: oracle, token: "jpmc.fa.oraclecloud.com/CX_1001" }], tags: [finance, gcc, banking] }  # 251 India jobs
+
 # --- Workday: GitHub's runners are refused by Workday, so these are collected by the local job
 # (scripts/local_workday.ps1) into finance-workday/ on the data branch ---
 - { company: Danaher, boards: [{ platform: workday, token: "danaher.wd1/DanaherJobs" }], tags: [finance, gcc, healthcare] }

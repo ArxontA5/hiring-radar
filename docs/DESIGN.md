@@ -397,6 +397,16 @@ A second person's feed, for finance-operations roles (AP/AR, record-to-report, r
 
 ## 16. Workday career sites (GCCs)
 
+### 16.2 Oracle Recruiting Cloud (2026-12-03)
+
+Banks such as Goldman Sachs and JPMorgan run their careers sites on Oracle Recruiting Cloud. Those sites call a public, unauthenticated search API: `GET https://<host>/hcmRestApi/resources/latest/recruitingCEJobRequisitions?onlyData=true&finder=findReqs;siteNumber=<site>,...`.
+
+- `fetchers/oracle.py` uses a token of the form `<host>.oraclecloud.com/<site>`. It asks once for the location facets, then pages through only the country facet "India", 25 jobs per page with a 1 s pause between pages.
+- The list includes a short description, which is used for skill matching. Full descriptions are not fetched (that would cost one request per job).
+- An unknown site number answers 400, which is treated as not found.
+- To find a company's host and site number, open its careers page; apply links contain `.../hcmUI/CandidateExperience/<lang>/sites/<site>`.
+- First boards: Goldman Sachs `hdpc.fa.us2.oraclecloud.com/LateralHiring` (135 India jobs) and JPMorgan `jpmc.fa.oraclecloud.com/CX_1001` (251).
+
 ### 16.1 Workday is collected locally (2026-12-03)
 
 Workday refuses GitHub's runners: from 2026-11-30 on, all 23 tech Workday boards failed in CI every day with 429s and the circuit breaker, and the same happened in the `verify-boards` runs. Slower pacing does not help, because the refusal applies to the runners' shared cloud network, not to how fast we ask. Rotating IPs to get around it was ruled out.

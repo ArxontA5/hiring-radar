@@ -4,7 +4,7 @@ from typing import Literal
 
 from pydantic import BaseModel, Field
 
-Platform = Literal["greenhouse", "lever", "ashby", "workday", "himalayas", "jobicy", "remoteok", "remotive"]
+Platform = Literal["greenhouse", "lever", "ashby", "workday", "oracle", "himalayas", "jobicy", "remoteok", "remotive"]
 
 
 class Board(BaseModel):

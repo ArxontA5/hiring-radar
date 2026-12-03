@@ -1,6 +1,6 @@
 """Per-platform fetchers. Each exposes `fetch(client, board) -> list[Posting]`."""
 
-from . import ashby, greenhouse, lever, remote_boards, workday
+from . import ashby, greenhouse, lever, oracle, remote_boards, workday
 from .base import BoardNotFound, FetchFn
 
 FETCHERS: dict[str, FetchFn] = {
@@ -8,6 +8,7 @@ FETCHERS: dict[str, FetchFn] = {
     "lever": lever.fetch,
     "ashby": ashby.fetch,
     "workday": workday.fetch,  # large employers' India offices (GCCs)
+    "oracle": oracle.fetch,  # Oracle Recruiting Cloud: banks (Goldman Sachs, JPMorgan...)
     # remote job boards: one board per feed, many companies (company_name set per posting)
     "himalayas": remote_boards.himalayas,
     "jobicy": remote_boards.jobicy,
