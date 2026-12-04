@@ -1,6 +1,6 @@
 Automated discovery from [Riley-Dorrington/job-board-aggregator](https://github.com/Riley-Dorrington/job-board-aggregator) (`job-board-aggregator@6602401e04d3`).
 
-Proposes **367** boards with at least 3 India postings or 3 remote postings open worldwide/APAC (tagged `remote`).
+Proposes **416** boards with at least 3 India postings or 3 remote postings open worldwide/APAC (tagged `remote`).
 
 **21 flagged for a closer look** (listed first). Flags are hints, not verdicts:
 - `gig`: titles look like freelance or gig work (AI trainer, annotator, hourly)
@@ -52,12 +52,16 @@ Review before merging:
 | OLIVER - APAC | `greenhouse:oliverseapac` | 36 | 1 | 0 | 57 |  |
 | Emergent Labs | `greenhouse:emergentlabsinc` | 35 | 35 | 0 | 38 |  |
 | Fictiv | `greenhouse:fictiv` | 34 | 29 | 0 | 97 |  |
+| Smartsheet | `greenhouse:smartsheet` | 33 | 33 | 0 | 88 |  |
 | Netgear | `ashby:netgear` | 32 | 16 | 0 | 52 |  |
 | GLG | `greenhouse:gersonlehrmangroup` | 32 | 0 | 0 | 125 |  |
+| Valtech | `greenhouse:valtech` | 31 | 31 | 0 | 129 |  |
 | Opengov | `ashby:opengov` | 30 | 0 | 0 | 90 |  |
 | Payoneer | `greenhouse:payoneer` | 30 | 12 | 0 | 97 |  |
+| Careers at Tide | `greenhouse:tide` | 30 | 8 | 0 | 96 |  |
 | Cohere Health | `greenhouse:coherehealth` | 29 | 0 | 0 | 54 |  |
 | NICE | `greenhouse:nice` | 29 | 0 | 0 | 144 |  |
+| SonicWall | `greenhouse:sonicwall` | 29 | 11 | 0 | 42 |  |
 | OneTrust | `greenhouse:onetrust` | 28 | 28 | 0 | 93 |  |
 | PubMatic | `greenhouse:pubmatic` | 28 | 2 | 0 | 84 |  |
 | Energy Exemplar | `greenhouse:energyexemplarllc` | 27 | 9 | 0 | 48 |  |
@@ -70,9 +74,11 @@ Review before merging:
 | Veeva | `lever:veeva` | 25 | 4 | 0 | 866 |  |
 | Coupang Internal | `greenhouse:coupanginternal` | 24 | 24 | 0 | 421 |  |
 | Netradyne | `greenhouse:netradyne` | 24 | 24 | 0 | 37 |  |
+| SpaceX_Global | `greenhouse:spacexglobal` | 24 | 11 | 1 | 247 |  |
 | Mactores | `lever:mactores` | 24 | 0 | 0 | 27 |  |
 | Karya | `greenhouse:karya` | 23 | 22 | 0 | 23 |  |
 | Mitsogo Inc | `greenhouse:mitsogoinc` | 23 | 3 | 0 | 39 |  |
+| Squarepoint Capital | `greenhouse:squarepointcapital` | 23 | 23 | 0 | 88 |  |
 | Getwingapp | `lever:getwingapp` | 23 | 3 | 0 | 386 |  |
 | Saviynt | `lever:saviynt` | 22 | 19 | 0 | 67 |  |
 | Lumilens | `ashby:lumilens` | 20 | 20 | 0 | 161 |  |
@@ -81,9 +87,11 @@ Review before merging:
 | Guidepoint | `greenhouse:guidepoint` | 20 | 0 | 0 | 107 |  |
 | Landor | `greenhouse:landor` | 20 | 0 | 0 | 58 |  |
 | Quince | `greenhouse:quince` | 20 | 15 | 0 | 149 |  |
+| Careers at KKR | `greenhouse:stage` | 20 | 0 | 0 | 128 |  |
 | HackerRank Careers | `greenhouse:hackerrank` | 19 | 19 | 2 | 33 |  |
 | Kaseya Careers | `greenhouse:kaseya` | 19 | 5 | 0 | 85 |  |
 | Konovo | `greenhouse:konovo` | 19 | 19 | 0 | 26 |  |
+| Truveta | `greenhouse:truveta` | 19 | 0 | 0 | 34 |  |
 | Portagepointpartners | `lever:portagepointpartners` | 19 | 0 | 0 | 46 |  |
 | Pico | `greenhouse:picoquantitativetrading` | 18 | 0 | 0 | 42 |  |
 | eClinical Solutions | `greenhouse:eclinicalsolutions` | 17 | 17 | 0 | 27 |  |
@@ -94,6 +102,9 @@ Review before merging:
 | Roboyo | `greenhouse:roboyo` | 17 | 1 | 0 | 29 |  |
 | GHX | `greenhouse:globalhealthcareexchangeinc` | 16 | 0 | 0 | 34 |  |
 | Roblox | `greenhouse:roblox` | 16 | 0 | 0 | 260 |  |
+| Spaulding Ridge | `greenhouse:spauldingridge` | 16 | 16 | 3 | 33 |  |
+| Toast | `greenhouse:toast` | 16 | 8 | 0 | 293 |  |
+| Veeam Software | `greenhouse:veeamsoftware` | 16 | 8 | 0 | 210 |  |
 | Jumpcloud | `lever:jumpcloud` | 16 | 16 | 0 | 34 |  |
 | Levelai | `lever:levelai` | 16 | 11 | 0 | 19 |  |
 | Wmg | `lever:wmg` | 16 | 16 | 0 | 30 |  |
@@ -103,6 +114,7 @@ Review before merging:
 | Galaxy | `greenhouse:galaxydigitalservices` | 15 | 0 | 0 | 51 |  |
 | Glean | `greenhouse:gleanwork` | 15 | 15 | 0 | 119 |  |
 | IMC | `greenhouse:imc` | 15 | 0 | 0 | 148 |  |
+| Tower Research Capital | `greenhouse:towerresearchcapital` | 15 | 0 | 0 | 92 |  |
 | Ion | `lever:ion` | 15 | 1 | 0 | 102 |  |
 | Keyloop | `lever:keyloop` | 15 | 0 | 0 | 52 |  |
 | Nium | `lever:nium` | 15 | 4 | 0 | 37 |  |
@@ -116,6 +128,7 @@ Review before merging:
 | NeuraFlash, Part of Accenture | `greenhouse:neuraflash` | 14 | 14 | 0 | 68 |  |
 | Orion Innovation | `greenhouse:orioninnovation` | 14 | 0 | 0 | 81 |  |
 | SentinelOne | `greenhouse:sentinellabs` | 14 | 8 | 0 | 232 |  |
+| Syndigo | `greenhouse:syndigo` | 14 | 12 | 0 | 31 |  |
 | Safe | `lever:safe` | 14 | 9 | 0 | 16 |  |
 | Zeeco | `lever:zeeco` | 14 | 0 | 0 | 113 |  |
 | Openai | `ashby:openai` | 13 | 7 | 0 | 877 |  |
@@ -127,6 +140,7 @@ Review before merging:
 | Harness | `greenhouse:harnessinc` | 13 | 13 | 0 | 69 |  |
 | JazzX AI | `greenhouse:jazzx-ai` | 13 | 13 | 0 | 21 |  |
 | Legion | `greenhouse:legion` | 13 | 11 | 0 | 25 |  |
+| Study.com C | `greenhouse:studycontractors` | 13 | 0 | 12 | 35 |  |
 | Endpointclinical | `lever:endpointclinical` | 13 | 7 | 0 | 22 |  |
 | Nivoda | `ashby:nivoda` | 12 | 0 | 0 | 31 |  |
 | Plane | `ashby:plane` | 12 | 0 | 0 | 35 |  |
@@ -134,6 +148,9 @@ Review before merging:
 | Conga | `greenhouse:conga` | 12 | 12 | 0 | 47 |  |
 | Glance | `greenhouse:glance` | 12 | 12 | 0 | 22 |  |
 | Scopely | `greenhouse:scopely` | 12 | 12 | 0 | 163 |  |
+| Sumo Logic | `greenhouse:sumologic` | 12 | 2 | 0 | 28 |  |
+| Truecaller | `greenhouse:truecaller` | 12 | 9 | 0 | 32 |  |
+| VaynerMedia LLC | `greenhouse:vaynermedia` | 12 | 0 | 7 | 88 |  |
 | Neuron7 | `lever:neuron7` | 12 | 12 | 0 | 20 |  |
 | Kong | `ashby:kong` | 11 | 7 | 0 | 121 |  |
 | Lyric | `ashby:lyric` | 11 | 10 | 0 | 20 |  |
@@ -141,6 +158,10 @@ Review before merging:
 | Graviton Research Capital LLP | `greenhouse:gravitonresearchcapital` | 11 | 0 | 0 | 20 |  |
 | New Era Technology | `greenhouse:neweratech` | 11 | 2 | 0 | 65 |  |
 | Prodigal | `greenhouse:prodigal` | 11 | 7 | 0 | 12 |  |
+| Skild AI | `greenhouse:skildai-careers` | 11 | 11 | 0 | 56 |  |
+| Skillz Inc | `greenhouse:skillzinc` | 11 | 11 | 0 | 14 |  |
+| Speechify | `greenhouse:speechify` | 11 | 1 | 0 | 738 |  |
+| Twin Health | `greenhouse:twinhealth` | 11 | 5 | 0 | 40 |  |
 | Galepartners | `lever:galepartners` | 11 | 11 | 0 | 11 |  |
 | Kobie | `lever:kobie` | 11 | 11 | 0 | 30 |  |
 | Perforce | `lever:perforce` | 11 | 0 | 0 | 17 |  |
@@ -151,6 +172,7 @@ Review before merging:
 | Madison Logic | `greenhouse:madisonlogicinc` | 10 | 0 | 0 | 11 |  |
 | Modulr | `greenhouse:modulrfinance` | 10 | 0 | 0 | 20 |  |
 | PayPay India | `greenhouse:pay2dc` | 10 | 0 | 0 | 10 |  |
+| Tech Holding | `greenhouse:techholding` | 10 | 0 | 0 | 23 |  |
 | Entrata | `lever:entrata` | 10 | 0 | 0 | 27 |  |
 | Parallelwireless | `lever:parallelwireless` | 10 | 10 | 0 | 55 |  |
 | Pattern | `lever:pattern` | 10 | 0 | 0 | 87 |  |
@@ -164,6 +186,8 @@ Review before merging:
 | Plume | `greenhouse:plume` | 9 | 0 | 0 | 20 |  |
 | Precision Medicine Group | `greenhouse:precisionmedicinegroup` | 9 | 8 | 0 | 142 |  |
 | Showpad | `greenhouse:showpad` | 9 | 0 | 0 | 25 |  |
+| StockX | `greenhouse:stockx` | 9 | 9 | 0 | 21 |  |
+| TraceLink, Inc | `greenhouse:tracelinkinc` | 9 | 0 | 3 | 23 |  |
 | Resilinc | `lever:resilinc` | 9 | 1 | 0 | 14 |  |
 | Shyftlabs | `lever:shyftlabs` | 9 | 0 | 0 | 26 |  |
 | Zimperium | `lever:zimperium` | 9 | 7 | 0 | 20 |  |
@@ -176,12 +200,18 @@ Review before merging:
 | Ivalua | `greenhouse:ivalua` | 8 | 0 | 1 | 35 |  |
 | Inizio Ignite | Putnam | `greenhouse:putnamassociatesllc` | 8 | 0 | 0 | 19 |  |
 | SambaNova | `greenhouse:sambanovasystems` | 8 | 8 | 0 | 94 |  |
+| StarRez | `greenhouse:starrez` | 8 | 0 | 0 | 10 |  |
+| The Economist Group | `greenhouse:theeconomistgroup` | 8 | 1 | 0 | 45 |  |
+| TripleLift | `greenhouse:triplelift` | 8 | 0 | 0 | 20 |  |
 | Contentstack | `greenhouse:contentstack` | 7 | 1 | 1 | 12 |  |
 | Cordance | `greenhouse:cordance` | 7 | 0 | 0 | 10 |  |
 | Datadog | `greenhouse:datadog` | 7 | 6 | 0 | 392 |  |
 | HG Insights | `greenhouse:hginsights` | 7 | 0 | 0 | 10 |  |
 | Precisely International Jobs | `greenhouse:preciselyinternationaljobs` | 7 | 0 | 0 | 24 |  |
 | Schrödinger | `greenhouse:schrdinger` | 7 | 0 | 0 | 39 |  |
+| Sony Music Global Job Board | `greenhouse:sonymusicentertainment` | 7 | 0 | 0 | 120 |  |
+| Together AI | `greenhouse:togetherai` | 7 | 5 | 0 | 82 |  |
+| Navan | `greenhouse:tripactions` | 7 | 3 | 0 | 238 |  |
 | Gushwork | `lever:gushwork` | 7 | 7 | 0 | 11 |  |
 | Merklescience | `lever:merklescience` | 7 | 7 | 0 | 25 |  |
 | Spreetail | `lever:spreetail` | 7 | 0 | 0 | 38 |  |
@@ -204,6 +234,10 @@ Review before merging:
 | Precision for Medicine | `greenhouse:pfm` | 6 | 5 | 0 | 97 |  |
 | Platform Science | `greenhouse:platformscience` | 6 | 0 | 0 | 24 |  |
 | Reltio | `greenhouse:reltio` | 6 | 6 | 0 | 31 |  |
+| SingleStore | `greenhouse:singlestore` | 6 | 0 | 0 | 39 |  |
+| Starburst | `greenhouse:starburst` | 6 | 1 | 0 | 36 |  |
+| Teach For All | `greenhouse:teachforall` | 6 | 0 | 0 | 8 |  |
+| The Knot Worldwide | `greenhouse:theknotworldwide` | 6 | 0 | 0 | 42 |  |
 | Floqast | `lever:floqast` | 6 | 0 | 0 | 40 |  |
 | Modeln | `lever:modeln` | 6 | 0 | 0 | 11 |  |
 | Protolabs | `lever:protolabs` | 6 | 0 | 0 | 69 |  |
@@ -222,6 +256,8 @@ Review before merging:
 | OPSWAT | `greenhouse:opswat` | 5 | 3 | 1 | 90 |  |
 | project44 | `greenhouse:project44` | 5 | 5 | 0 | 13 |  |
 | Qube Research & Technologies | `greenhouse:quberesearchandtechnologies` | 5 | 0 | 1 | 209 |  |
+| Suki | `greenhouse:suki` | 5 | 5 | 0 | 8 |  |
+| Vectra | `greenhouse:vectranetworks` | 5 | 5 | 0 | 28 |  |
 | Fireworkhq | `lever:fireworkhq` | 5 | 0 | 0 | 22 |  |
 | Kenko | `lever:kenko` | 5 | 5 | 0 | 5 |  |
 | Lyrahealth | `lever:lyrahealth` | 5 | 0 | 0 | 419 |  |
@@ -262,6 +298,10 @@ Review before merging:
 | Precision AQ | `greenhouse:precisionaq` | 4 | 4 | 0 | 43 |  |
 | Recorded Future | `greenhouse:recordedfuture` | 4 | 2 | 0 | 60 |  |
 | Rhombus Power, Inc. | `greenhouse:rhombuspower` | 4 | 0 | 0 | 14 |  |
+| Soho House & Co. | `greenhouse:sohohouseco` | 4 | 0 | 0 | 238 |  |
+| Sureify | `greenhouse:sureify` | 4 | 0 | 0 | 10 |  |
+| Taboola | `greenhouse:taboola` | 4 | 0 | 0 | 30 |  |
+| Tenstorrent | `greenhouse:tenstorrent` | 4 | 4 | 0 | 137 |  |
 | Emma Sleep | `lever:emma-sleep` | 4 | 0 | 0 | 73 |  |
 | Findem | `lever:findem` | 4 | 4 | 0 | 7 |  |
 | Firemon | `lever:firemon` | 4 | 1 | 0 | 17 |  |
@@ -298,6 +338,11 @@ Review before merging:
 | RTB House | `greenhouse:rtbhouse` | 3 | 0 | 0 | 56 |  |
 | Securly | `greenhouse:securly13` | 3 | 0 | 0 | 10 |  |
 | ShipBob, Inc. | `greenhouse:shipbobinc` | 3 | 0 | 0 | 57 |  |
+| South Star Software Private Limited | `greenhouse:southstarcareers` | 3 | 0 | 0 | 3 |  |
+| StarTree | `greenhouse:startree` | 3 | 2 | 0 | 5 |  |
+| Take-Two Interactive Software, Inc. | `greenhouse:taketwo` | 3 | 3 | 0 | 34 |  |
+| Tamara | `greenhouse:tamara` | 3 | 0 | 0 | 36 |  |
+| Trivelta | `greenhouse:trivelta` | 3 | 0 | 0 | 6 |  |
 | Energyrecovery | `lever:energyrecovery` | 3 | 0 | 0 | 4 |  |
 | Factor | `lever:factor` | 3 | 3 | 0 | 13 |  |
 | Greenlight | `lever:greenlight` | 3 | 3 | 0 | 13 |  |
@@ -306,6 +351,7 @@ Review before merging:
 | Uvcyber | `lever:uvcyber` | 3 | 2 | 0 | 15 |  |
 | Xsolla | `lever:xsolla` | 3 | 0 | 0 | 186 |  |
 | Alpaca | `greenhouse:alpaca` | 2 | 0 | 26 | 68 |  |
+| Telnyx | `greenhouse:telnyx54` | 2 | 2 | 4 | 57 |  |
 | Deepgram | `ashby:deepgram` | 1 | 0 | 4 | 40 |  |
 | Zapier | `ashby:zapier` | 1 | 0 | 3 | 8 |  |
 | Chainguard | `greenhouse:chainguard` | 1 | 0 | 4 | 104 |  |
@@ -370,6 +416,9 @@ Review before merging:
 | Planet | `greenhouse:planetlabs` | 0 | 0 | 7 | 117 |  |
 | Praxent | `greenhouse:praxent` | 0 | 0 | 4 | 10 |  |
 | Quisitive | `greenhouse:quisitivejobs` | 0 | 0 | 4 | 7 |  |
+| TubeScience | `greenhouse:tubescience52` | 0 | 0 | 4 | 20 |  |
+| Twist Bioscience | `greenhouse:twistbioscience` | 0 | 0 | 6 | 76 |  |
+| Unanet | `greenhouse:unanet` | 0 | 0 | 10 | 10 |  |
 | Certik | `lever:certik` | 0 | 0 | 3 | 28 |  |
 | Coinmarketcap | `lever:coinmarketcap` | 0 | 0 | 8 | 8 |  |
 | Cscgeneration 2 | `lever:cscgeneration-2` | 0 | 0 | 3 | 452 |  |
@@ -383,4 +432,4 @@ Review before merging:
 | Superside | `lever:superside` | 0 | 0 | 6 | 13 |  |
 | Vrchat | `lever:vrchat` | 0 | 0 | 5 | 5 |  |
 
-Run stats: `{"upstream": "job-board-aggregator@6602401e04d3", "checked_this_run": 1200, "by_status": {"no_india": 583, "not_found": 478, "accepted": 44, "empty": 95}, "accepted_total": 468, "remaining_unchecked": {"greenhouse": 1694, "lever": 0, "ashby": 0}, "proposed": 367}`
+Run stats: `{"upstream": "job-board-aggregator@6602401e04d3", "checked_this_run": 1200, "by_status": {"not_found": 508, "no_india": 563, "empty": 80, "accepted": 49}, "accepted_total": 517, "remaining_unchecked": {"greenhouse": 494, "lever": 0, "ashby": 0}, "proposed": 416}`
