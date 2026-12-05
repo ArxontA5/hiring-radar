@@ -88,3 +88,13 @@ def test_successfactors_job_url_parsing() -> None:
         ("123", "Pune", "Payroll Specialist")
     assert successfactors.parse_job_url("https://x/job/Singapore-Analyst-SG-018983/9/") is None
     assert successfactors.parse_job_url("https://x/job/Some-Town-Clerk-KA-560001/7/")[1] == ""
+
+
+def test_successfactors_city_prefixed_slugs() -> None:
+    p = successfactors.parse_job_url
+    assert p("https://jobs.cargill.com/job/Bangalore-RTR-Accountant-Analyst-Karn-560087/1330985057") ==         ("1330985057", "Bangalore", "RTR Accountant Analyst")
+    assert p("https://jobs.netapp.com/job/Bangalore%2C-Karnataka-Financial-Analyst/1405551500/") ==         ("1405551500", "Bangalore", "Financial Analyst")
+    assert p("https://jobs.standardchartered.com/job/Chennai-Analyst%2C-Hedge-Accounting/42/") ==         ("42", "Chennai", "Analyst, Hedge Accounting")
+    assert p("https://jobs.cargill.com/job/Arjona-Operador-Empaque-Arjona-Boli-131020/1371981357/") is None
+    assert p("https://jobs.standardchartered.com/job/Singapore-Director-(SingaporeIndia)/1375303157/") is None
+    assert p("https://x/job/Hyderabad-Clerk-SD-710000/5/") is None  # another country's state + postcode

@@ -25,6 +25,12 @@ companies:
 # --- Other bank career systems, read only through routes their robots.txt allows (design 16.3) ---
 - { company: Morgan Stanley, discovered_via: manual-finance-2026-12-03, boards: [{ platform: eightfold, token: "morganstanley.eightfold.ai/morganstanley.com" }], tags: [finance, gcc, banking] }  # 82 India jobs
 - { company: HSBC, discovered_via: manual-finance-2026-12-03, boards: [{ platform: successfactors, token: "apply.careers.hsbc.com" }], tags: [finance, gcc, banking] }  # 158 India jobs, via sitemap
+- { company: Standard Chartered, discovered_via: manual-finance-2026-12-05, boards: [{ platform: successfactors, token: "jobs.standardchartered.com" }], tags: [finance, gcc, banking] }  # 206 India jobs, 8 role matches
+- { company: Cargill, discovered_via: manual-finance-2026-12-05, boards: [{ platform: successfactors, token: "jobs.cargill.com" }], tags: [finance, gcc] }  # Bengaluru GBS (R2R/P2P), 73 India jobs
+- { company: NetApp, discovered_via: manual-finance-2026-12-05, boards: [{ platform: successfactors, token: "jobs.netapp.com" }], tags: [finance, gcc] }  # 76 India jobs (P2P, FP&A)
+- { company: Vodafone (VOIS), discovered_via: manual-finance-2026-12-05, boards: [{ platform: eightfold, token: "vodafone.eightfold.ai/vodafone.com" }], tags: [finance, gcc] }  # 328 India jobs, 21 role matches
+- { company: Qualcomm, discovered_via: manual-finance-2026-12-05, boards: [{ platform: eightfold, token: "qualcomm.eightfold.ai/qualcomm.com" }], tags: [finance, gcc] }  # 509 India jobs, 12 role matches (GAOC accounting)
+- { company: Lam Research, discovered_via: manual-finance-2026-12-05, boards: [{ platform: eightfold, token: "lamresearch.eightfold.ai/lamresearch.com" }], tags: [finance, gcc] }  # 125 India jobs
 
 # --- Workday: GitHub's runners are refused by Workday, so these are collected by the local job
 # (scripts/local_workday.ps1) into finance-workday/ on the data branch ---
