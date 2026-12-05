@@ -7,7 +7,7 @@ added today does not flood the feed with its whole backlog (use `include_backlog
 from __future__ import annotations
 
 from collections import defaultdict
-from datetime import date
+from datetime import date, timedelta
 from pathlib import Path
 
 import duckdb
@@ -22,10 +22,15 @@ def _files(state: Path, table: str, pred) -> list[str]:
     return sorted(p.as_posix() for p in (state / table).glob("*.parquet") if pred(p.stem))
 
 
-def load_jobs(state: str | Path, run_date: date, companies_path: str | Path, include_backlog: bool = False) -> list[Job]:
+def load_jobs(state: str | Path, run_date: date, companies_path: str | Path, include_backlog: bool = False,
+              carry_days: int = 0) -> list[Job]:
+    """Jobs of one snapshot day. With `carry_days` (open-jobs views such as the Sheet, backlog only), each
+    board's jobs come from its latest *successful* fetch within that many days, so a failed or skipped
+    fetch never makes its jobs look closed."""
     state = Path(state)
     day = run_date.isoformat()
-    today = _files(state, "observations", lambda s: s == day)
+    first = (run_date - timedelta(days=carry_days)).isoformat()
+    today = _files(state, "observations", (lambda s: first <= s <= day) if carry_days else (lambda s: s == day))
     if not today:
         raise FileNotFoundError(f"no observations for {day} in {state}")
     before = _files(state, "observations", lambda s: s < day)
@@ -35,7 +40,18 @@ def load_jobs(state: str | Path, run_date: date, companies_path: str | Path, inc
     tags = {(b.platform, b.token.lower()): b.tags for b in boards}
 
     con = duckdb.connect()
-    con.execute(f"CREATE VIEW today AS SELECT * FROM read_parquet({today!r}, union_by_name = true)")
+    if carry_days:
+        runs = _files(state, "board_runs", lambda s: first <= s <= day)
+        con.execute(f"CREATE VIEW o AS SELECT * FROM read_parquet({today!r}, union_by_name = true)")
+        if runs:
+            con.execute(f"CREATE VIEW latest AS SELECT platform, board_token, max(run_date) AS d "
+                        f"FROM read_parquet({runs!r}, union_by_name = true) WHERE status = 'ok' GROUP BY 1, 2")
+        else:
+            con.execute("CREATE VIEW latest AS SELECT platform, board_token, max(run_date) AS d FROM o GROUP BY 1, 2")
+        con.execute("CREATE VIEW today AS SELECT o.* FROM o JOIN latest l "
+                    "ON o.platform = l.platform AND o.board_token = l.board_token AND o.run_date = l.d")
+    else:
+        con.execute(f"CREATE VIEW today AS SELECT * FROM read_parquet({today!r}, union_by_name = true)")
     if before and not include_backlog:
         con.execute(
             f"CREATE VIEW prev AS SELECT DISTINCT posting_key, platform, board_token "
@@ -121,7 +137,7 @@ def digest(matches: list[Match], run_date: date, per_segment: int = 8, sheet_url
     return messages
 
 
-def matches_for(state, run_date, companies_path, profile, include_backlog=False) -> list[Match]:
+def matches_for(state, run_date, companies_path, profile, include_backlog=False, carry_days=0) -> list[Match]:
     """Rank the jobs of one snapshot, or of several: `state` and `companies_path` may be equal-length
     lists of (state dir, board list) pairs, e.g. the finance feed reading state/finance and the tech
     state. Reading only: each domain keeps its own boards and data. A snapshot missing for the day
@@ -133,7 +149,7 @@ def matches_for(state, run_date, companies_path, profile, include_backlog=False)
     jobs, missing = [], []
     for s, c in zip(states, companies):
         try:
-            jobs += load_jobs(s, run_date, c, include_backlog)
+            jobs += load_jobs(s, run_date, c, include_backlog, carry_days)
         except FileNotFoundError as exc:
             missing.append(exc)
     if len(missing) == len(states):

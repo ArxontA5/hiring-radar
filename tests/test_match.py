@@ -151,3 +151,29 @@ def test_finance_feed_reads_both_snapshots(tmp_path: Path) -> None:
     only = matches_for([tmp_path / "state" / "finance", tmp_path / "nope"], day, [fin_cos, tech_cos], fin,
                        include_backlog=True)
     assert [m.job.title for m in only] == ["GL Accountant"]
+
+
+def test_open_jobs_carry_forward_failed_or_skipped_fetches(tmp_path: Path) -> None:
+    """The Sheet's open list must not close jobs because a board failed or a day's run was skipped."""
+    companies = tmp_path / "companies.yaml"
+    companies.write_text("- { company: Acme, boards: [{ platform: lever, token: acme }] }\n"
+                         "- { company: Beta, boards: [{ platform: lever, token: beta }] }\n", encoding="utf-8")
+    store = SnapshotStore(tmp_path / "state")
+    at = datetime(2026, 12, 4, tzinfo=timezone.utc)
+    store.write_day(date(2026, 12, 3), at, [
+        _posting("1", "Backend Engineer", "Bengaluru"), _posting("2", "Data Engineer", "Bengaluru", "beta")],
+        [BoardRun("acme", "lever", "acme", "ok", 1, "", 1), BoardRun("beta", "lever", "beta", "ok", 1, "", 1)])
+    store.write_day(date(2026, 12, 4), at, [_posting("3", "Python Developer", "Bengaluru")],  # acme: 1 closed, 3 new
+                    [BoardRun("acme", "lever", "acme", "ok", 1, "", 1),
+                     BoardRun("beta", "lever", "beta", "error", 0, "429", 1)])         # beta refused today
+    titles = lambda d, **kw: sorted(j.title for j in load_jobs(tmp_path / "state", d, companies,  # noqa: E731
+                                                                 include_backlog=True, **kw))
+    assert titles(date(2026, 12, 4)) == ["Python Developer"]                   # strict: today's rows only
+    assert titles(date(2026, 12, 4), carry_days=3) == ["Data Engineer", "Python Developer"]
+    assert titles(date(2026, 12, 5), carry_days=3) == ["Data Engineer", "Python Developer"]  # no run on the 5th
+    assert titles(date(2026, 12, 7), carry_days=3) == ["Python Developer"]     # beta's 12-03 fetch is too old
+    try:
+        load_jobs(tmp_path / "state", date(2026, 12, 5), companies)
+        raise AssertionError("strict mode must still require today's snapshot")
+    except FileNotFoundError:
+        pass

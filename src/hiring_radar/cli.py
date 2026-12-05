@@ -106,6 +106,9 @@ def cmd_health(args: argparse.Namespace) -> int:
     return 0
 
 
+SHEET_CARRY_DAYS = 3
+
+
 def cmd_matches(args: argparse.Namespace) -> int:
     from .feed import digest, matches_for
     from .match import load_profile
@@ -122,9 +125,11 @@ def cmd_matches(args: argparse.Namespace) -> int:
     if sheet_url and sheet_secret:
         from .sheet import sync
 
-        try:  # the sheet tracks every open match, so it gets the backlog, not just today's new ones
-            open_matches = matches if args.backlog else matches_for(
-                args.state, run_date, args.companies, profile, include_backlog=True)
+        try:  # the sheet tracks every open match, so it gets the backlog, not just today's new ones.
+            # Each board counts from its latest successful fetch (up to 3 days back): a skipped run or a
+            # refused board must not mark its jobs closed.
+            open_matches = matches_for(args.state, run_date, args.companies, profile, include_backlog=True,
+                                       carry_days=SHEET_CARRY_DAYS)
             reply = sync(sheet_url, sheet_secret, run_date.isoformat(), open_matches)
             skip = set(reply.get("suppress") or [])
             before = len(matches)
