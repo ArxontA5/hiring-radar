@@ -2,5 +2,5 @@ These boards returned HTTP 404 on their last 3+ runs. The company may have moved
 
 | company | board | 404 streak | last ok | postings then |
 |---|---|---|---|---|
-| cursor | `ashby:cursor` | 3 | 2026-11-30 | 86 |
-| xai | `greenhouse:xai` | 3 | 2026-11-30 | 300 |
+| cursor | `ashby:cursor` | 4 | 2026-11-30 | 86 |
+| xai | `greenhouse:xai` | 4 | 2026-11-30 | 300 |
