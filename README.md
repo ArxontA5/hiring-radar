@@ -6,7 +6,7 @@ Most job trackers show **what is open right now**. Hiring Radar keeps a daily hi
 
 > **Status (2026-12-03): M1 done, M2 (discovery and Workday) in place, M3 (lifecycle diff) next.**
 > - **Tech radar:** daily snapshots of 170 companies (172 boards, about 14.6k postings a day), with provenance tags. Discovery proposes new India boards from open board lists every day.
-> - **Workday:** Workday refuses GitHub's runners, so its 23 boards are collected on the owner's PC each morning ([§16.1](docs/DESIGN.md#161-workday-is-collected-locally-2026-12-03)).
+> - **Workday:** Workday refuses GitHub's runners, so its 20 boards are collected on the owner's PC each morning (PayPal, Micron and HP moved to their Eightfold sites, which answer from CI) ([§16.1](docs/DESIGN.md#161-workday-is-collected-locally-2026-12-03)).
 > - **Finance domain:** a separate board list of 23 employers (banks, finance GCCs and fintechs), with its own snapshots and personal feed ([Profiles & domains](#profiles--domains)).
 > - **Personal feeds:** each feed has its own Telegram digest and Google Sheet tracker.
 >

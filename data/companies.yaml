@@ -53,11 +53,11 @@ companies:
 - { company: NVIDIA, discovered_via: manual, boards: [{ platform: workday, token: "nvidia.wd5/NVIDIAExternalCareerSite" }], tags: [gcc, semiconductors] }
 - { company: Intel, discovered_via: manual, boards: [{ platform: workday, token: "intel.wd1/External" }], tags: [gcc, semiconductors] }
 - { company: Cadence, discovered_via: manual, boards: [{ platform: workday, token: "cadence.wd1/External_Careers" }], tags: [gcc, semiconductors] }
-- { company: HP, discovered_via: manual, boards: [{ platform: workday, token: "hp.wd5/ExternalCareerSite" }], tags: [gcc, hardware] }
+- { company: HP, discovered_via: manual, boards: [{ platform: eightfold, token: "hp.eightfold.ai/hp.com" }], tags: [gcc, hardware] }
 - { company: "Lowe's", discovered_via: manual, boards: [{ platform: workday, token: "lowes.wd5/LWS_External_CS" }], tags: [gcc, retail] }
 - { company: Marvell, discovered_via: manual, boards: [{ platform: workday, token: "marvell.wd1/MarvellCareers" }], tags: [gcc, semiconductors] }
-- { company: Micron, discovered_via: manual, boards: [{ platform: workday, token: "micron.wd1/External" }], tags: [gcc, semiconductors] }
-- { company: PayPal, discovered_via: manual, boards: [{ platform: workday, token: "paypal.wd1/jobs" }], tags: [gcc, fintech] }
+- { company: Micron, discovered_via: manual, boards: [{ platform: eightfold, token: "micron.eightfold.ai/micron.com" }], tags: [gcc, semiconductors] }
+- { company: PayPal, discovered_via: manual, boards: [{ platform: eightfold, token: "paypal.eightfold.ai/paypal.com" }], tags: [gcc, fintech] }
 - { company: Mastercard, discovered_via: manual, boards: [{ platform: workday, token: "mastercard.wd1/CorporateCareers" }], tags: [gcc, fintech] }
 - { company: Nike, discovered_via: manual, boards: [{ platform: workday, token: "nike.wd1/nke" }], tags: [gcc, retail] }
 - { company: FIS, discovered_via: manual, boards: [{ platform: workday, token: "fis.wd5/SearchJobs" }], tags: [gcc, fintech] }
