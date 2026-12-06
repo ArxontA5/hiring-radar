@@ -1,4 +1,4 @@
-Automated discovery from [Riley-Dorrington/job-board-aggregator](https://github.com/Riley-Dorrington/job-board-aggregator) (`job-board-aggregator@90e8b44ec354`).
+Automated discovery from [Riley-Dorrington/job-board-aggregator](https://github.com/Riley-Dorrington/job-board-aggregator) (`job-board-aggregator@f79c1e4d7262`).
 
 Proposes **446** boards with at least 3 India postings or 3 remote postings open worldwide/APAC (tagged `remote`).
 
@@ -462,4 +462,4 @@ Review before merging:
 | Superside | `lever:superside` | 0 | 0 | 6 | 13 |  |
 | Vrchat | `lever:vrchat` | 0 | 0 | 5 | 5 |  |
 
-Run stats: `{"upstream": "job-board-aggregator@90e8b44ec354", "checked_this_run": 494, "by_status": {"not_found": 205, "no_india": 216, "empty": 43, "accepted": 30}, "accepted_total": 547, "remaining_unchecked": {"greenhouse": 0, "lever": 0, "ashby": 0}, "proposed": 446}`
+Run stats: `{"upstream": "job-board-aggregator@f79c1e4d7262", "checked_this_run": 0, "by_status": {}, "accepted_total": 547, "remaining_unchecked": {"greenhouse": 0, "lever": 0, "ashby": 0}, "proposed": 446}`
