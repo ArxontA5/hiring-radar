@@ -2,8 +2,8 @@ These boards returned HTTP 404 on their last 3+ runs. The company may have moved
 
 | company | board | 404 streak | last ok | postings then |
 |---|---|---|---|---|
-| cursor | `ashby:cursor` | 11 | 2026-11-30 | 86 |
-| xai | `greenhouse:xai` | 11 | 2026-11-30 | 300 |
-| apollo-io | `greenhouse:apolloio` | 9 | 2026-12-02 | 39 |
-| balbix | `lever:balbix` | 9 | 2026-12-02 | 11 |
-| abnormal | `greenhouse:abnormalsecurity` | 8 | 2026-12-04 | 84 |
+| cursor | `ashby:cursor` | 12 | 2026-11-30 | 86 |
+| xai | `greenhouse:xai` | 12 | 2026-11-30 | 300 |
+| apollo-io | `greenhouse:apolloio` | 10 | 2026-12-02 | 39 |
+| balbix | `lever:balbix` | 10 | 2026-12-02 | 11 |
+| abnormal | `greenhouse:abnormalsecurity` | 9 | 2026-12-04 | 84 |
