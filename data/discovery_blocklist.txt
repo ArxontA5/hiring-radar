@@ -4,3 +4,15 @@ ashby:bullpen-talent  # Bullpen Talent: staffing/recruiting firm placing contrac
 ashby:cursor          # Cursor: board removed, no open positions (2026-12-20)
 greenhouse:xai        # xAI: Greenhouse board gone, no supported ATS replacement (2026-12-20)
 greenhouse:abnormalsecurity  # Abnormal Security: moved to custom site abnormal.ai/careers (2026-12-20)
+ashby:riveron         # Riveron: business advisory/consulting firm placing finance consultants
+greenhouse:axiomtalentplatform  # Axiom Talent Platform: staffing firm for accounting/finance/HR/IT
+greenhouse:codalinc   # Codal: software development agency (consultancy)
+greenhouse:ensono     # Ensono: IT managed services provider (outsourced delivery)
+greenhouse:equalexperts  # Equal Experts: software consultancy placing contractors at clients
+greenhouse:particle41llc  # Particle41: software consulting firm (staff augmentation)
+greenhouse:phdata     # phData: data/AI consulting firm with staffing model
+greenhouse:remotepeople  # Remote People: staffing/EOR firm (formerly Horizons)
+lever:jobgether       # Jobgether: job aggregator, not an employer
+lever:tsmg            # TSMG: gig/crowdsource data collection tasks, not regular jobs
+lever:weekdayworks    # Weekdayworks: recruiting platform sourcing for other companies
+lever:rws             # RWS: freelance/gig translation and AI auditing tasks
