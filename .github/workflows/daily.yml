@@ -155,7 +155,7 @@ jobs:
 
       - name: Finance board health
         if: always()
-        run: hiring-radar health --state state/finance
+        run: hiring-radar health --state state/finance --companies data/companies.finance.yaml
 
       - name: Open issue for dead finance boards
         if: always() && hashFiles('state/finance/reports/dead_boards.md') != ''

@@ -39,11 +39,15 @@ def append_run_log(state_dir: str | Path, stats: dict) -> Path:
     return path
 
 
-def board_health(state_dir: str | Path, dead_after: int = 3) -> list[dict]:
+def board_health(
+    state_dir: str | Path, dead_after: int = 3, active: set[tuple[str, str]] | None = None
+) -> list[dict]:
     """Per-board status from board_runs history.
 
     A board is `dead` once its most recent `dead_after` runs were all 404 (not_found). It keeps
     being fetched (one cheap request/day), so a board that comes back is picked up automatically.
+    `active` (platform, token) pairs limit the report to boards still on the list, so history for
+    boards that were fixed or removed never raises a stale alarm.
     """
     root = Path(state_dir)
     files = sorted((root / "board_runs").glob("*.parquet"))
@@ -89,11 +93,14 @@ def board_health(state_dir: str | Path, dead_after: int = 3) -> list[dict]:
             "dead": int(nf) >= dead_after,
         }
         for slug, platform, token, status, run_date, nf, ok_d, ok_n in rows
+        if active is None or (platform, token) in active
     ]
 
 
-def write_board_health(state_dir: str | Path, dead_after: int = 3) -> tuple[Path, list[dict]]:
-    health = board_health(state_dir, dead_after)
+def write_board_health(
+    state_dir: str | Path, dead_after: int = 3, active: set[tuple[str, str]] | None = None
+) -> tuple[Path, list[dict]]:
+    health = board_health(state_dir, dead_after, active)
     path = Path(state_dir) / "reports" / "board_health.csv"
     path.parent.mkdir(parents=True, exist_ok=True)
     with path.open("w", newline="", encoding="utf-8") as f:

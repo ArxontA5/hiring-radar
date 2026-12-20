@@ -46,7 +46,9 @@ def cmd_run(args: argparse.Namespace) -> int:
     print(summary_json(stats))
     append_run_log(args.state, stats)
     write_data_readme(args.state)
-    _, dead = write_board_health(args.state, dead_after=args.dead_after)
+    _, dead = write_board_health(
+        args.state, dead_after=args.dead_after, active={(b.platform, b.token) for b in load_boards(args.companies)}
+    )
     stats["dead_boards"] = [f"{d['platform']}:{d['board_token']}" for d in dead]
     failed = stats["boards_error"] + stats["boards_not_found"]
     unhealthy = stats["boards"] and failed / stats["boards"] > args.max_fail_ratio
@@ -81,7 +83,8 @@ def cmd_discover(args: argparse.Namespace) -> int:
 
 
 def cmd_health(args: argparse.Namespace) -> int:
-    path, dead = write_board_health(args.state, dead_after=args.dead_after)
+    active = {(b.platform, b.token) for b in load_boards(args.companies)} if args.companies else None
+    path, dead = write_board_health(args.state, dead_after=args.dead_after, active=active)
     issue_body = Path(args.state) / "reports" / "dead_boards.md"
     if dead:
         lines = [
@@ -184,6 +187,8 @@ def main() -> None:
     health = sub.add_parser("health", help="report board health; writes reports/dead_boards.md if any are dead")
     health.add_argument("--state", default="state")
     health.add_argument("--dead-after", type=int, default=3)
+    health.add_argument("--companies", default="data/companies.yaml",
+                        help="only report boards still listed here (stale history is ignored); '' = all")
     health.set_defaults(func=cmd_health)
 
     mt = sub.add_parser("matches", help="rank today's new postings against your profile (personal feed)")

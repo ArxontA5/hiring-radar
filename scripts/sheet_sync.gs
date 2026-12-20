@@ -13,6 +13,7 @@
  * the sheet, Last seen/score/pay are refreshed and your Status and Notes are never touched. Jobs that
  * stop appearing get a Closed date, which clears if they come back. The reply lists the keys you
  * marked so the Telegram digest skips them. Changing a Status stamps Status date (onEdit).
+ * Untouched ("new") jobs closed for ARCHIVE_AFTER_DAYS move to the Archive tab (same columns).
  */
 const SECRET = 'CHANGE_ME';
 const DATA_TAB = 'Matches';
@@ -27,6 +28,10 @@ const STATUSES = ['new', 'interested', 'applied', 'interviewing', 'offer', 'reje
 const SUPPRESS = ['interested', 'applied', 'interviewing', 'offer', 'rejected', 'not interested'];
 const COL = Object.fromEntries(HEADERS.map((h, i) => [h, i]));
 const FOLLOW_UP_DAYS = 10;
+// Matches that closed this many days ago and were never touched (Status still "new") move to the Archive tab,
+// which keeps the Matches tab and the dashboard queue small. Anything you set a Status on stays put.
+const ARCHIVE_TAB = 'Archive';
+const ARCHIVE_AFTER_DAYS = 14;
 // Dates are written in the sheet's own time zone, pinned here; a mismatch with the script's zone
 // shifted script-written dates back a day (2026-11-28) and broke the per-day counts.
 const TIME_ZONE = 'Asia/Kolkata';
@@ -173,6 +178,7 @@ function sync_(runDate, rows) {
     }
   });
   let closed = 0;
+  let archived = 0;
   data.forEach(r => {
     if (r[COL['Key']] && !seen[r[COL['Key']]] && !r[COL['Closed']]) { r[COL['Closed']] = day; closed++; }
     DATE_COLS.forEach(h => { r[COL[h]] = toDate_(r[COL[h]]); });  // rows from older versions held text dates
@@ -183,7 +189,16 @@ function sync_(runDate, rows) {
     const linkCol = COL['Link'];
     const formulas = sh.getRange(2, linkCol + 1, data.length, 1).getFormulas();
     data.forEach((r, i) => { r[linkCol] = r._url !== undefined ? link_(r._url) : (formulas[i][0] || r[linkCol]); });
-    sh.getRange(2, 1, data.length, width).setValues(data.map(r => r.slice(0, width)));
+    const gone = data.filter(r => stale_(r, day));
+    const keep = gone.length ? data.filter(r => !stale_(r, day)) : data;
+    if (gone.length) {
+      archive_(gone.map(r => r.slice(0, width)), runDate);
+      sh.getRange(keep.length + 2, 1, gone.length, width).clearContent();
+      archived = gone.length;
+    }
+    if (keep.length) sh.getRange(2, 1, keep.length, width).setValues(keep.map(r => r.slice(0, width)));
+    data.length = 0;
+    keep.forEach(r => data.push(r));
   }
   if (added.length) {
     added.forEach(r => { r[COL['Link']] = link_(r._url); });
@@ -196,7 +211,31 @@ function sync_(runDate, rows) {
   }
   const all = data.concat(added);
   const suppress = all.filter(r => SUPPRESS.indexOf(String(r[COL['Status']])) >= 0).map(r => r[COL['Key']]);
-  return {ok: true, added: added.length, updated: updated, closed: closed, suppress: suppress};
+  return {ok: true, added: added.length, updated: updated, closed: closed, archived: archived, suppress: suppress};
+}
+
+// True for a row nobody acted on whose job has been gone for ARCHIVE_AFTER_DAYS.
+function stale_(r, day) {
+  const closed = r[COL['Closed']];
+  if (!r[COL['Key']] || !(closed instanceof Date) || !(day instanceof Date)) return false;
+  const status = String(r[COL['Status']] || 'new').toLowerCase();
+  return status === 'new' && day.getTime() - closed.getTime() >= ARCHIVE_AFTER_DAYS * 86400000;
+}
+
+function archive_(rows, runDate) {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  let a = ss.getSheetByName(ARCHIVE_TAB);
+  if (!a) {
+    a = ss.insertSheet(ARCHIVE_TAB);
+    a.getRange(1, 1, 1, HEADERS.length).setValues([HEADERS]).setFontWeight('bold').setBackground('#e8eaed');
+    a.setFrozenRows(1);
+    HIDDEN.forEach(h => a.hideColumns(COL[h] + 1));
+  }
+  const start = Math.max(a.getLastRow(), 1) + 1;
+  const need = start + rows.length - 1 - a.getMaxRows();
+  if (need > 0) a.insertRowsAfter(a.getMaxRows(), need);
+  a.getRange(start, 1, rows.length, HEADERS.length).setValues(rows);
+  DATE_COLS.forEach(h => a.getRange(start, COL[h] + 1, rows.length, 1).setNumberFormat('yyyy-mm-dd'));
 }
 
 function fill_(r, m, day) {

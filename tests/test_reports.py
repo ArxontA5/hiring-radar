@@ -67,3 +67,10 @@ def test_run_log_upserts_by_date(tmp_path: Path) -> None:
 
 def test_data_readme_written(tmp_path: Path) -> None:
     assert "board_runs" in write_data_readme(tmp_path).read_text(encoding="utf-8")
+
+
+def test_health_ignores_boards_no_longer_listed(tmp_path: Path) -> None:
+    _history(tmp_path, {"removed": ["not_found"] * 3, "still_dead": ["not_found"] * 3, "fine": ["ok"] * 3})
+    _, dead = write_board_health(tmp_path, active={("lever", "still_dead"), ("lever", "fine")})
+    assert [d["board_token"] for d in dead] == ["still_dead"]
+    assert {h["board_token"] for h in board_health(tmp_path, active={("lever", "fine")})} == {"fine"}

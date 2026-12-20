@@ -33,7 +33,7 @@ def rows(matches: list[Match]) -> list[dict]:
 
 
 def sync(url: str, secret: str, run_date: str, matches: list[Match], client: httpx.Client | None = None) -> dict:
-    """POST the open matches; returns the script's reply ({ok, added, updated, closed, suppress})."""
+    """POST the open matches; returns the script's reply ({ok, added, updated, closed, archived, suppress})."""
     own = client is None
     # Apps Script answers a POST with a 302 to the result; follow it.
     client = client or httpx.Client(timeout=120.0, follow_redirects=True)
