@@ -3,9 +3,9 @@ company_slug,platform,board_token,last_status,last_run_date,consecutive_not_foun
 applied-materials,workday,amat.wd1/External,error,2026-12-02,0,,,False
 cargill,successfactors,jobs.cargill.com,ok,2026-12-20,0,2026-12-20,81,False
 danaher,workday,danaher.wd1/DanaherJobs,error,2026-12-02,0,,,False
-exl,oracle,fa-ewjt-saasfaprod1.fa.ocs.oraclecloud.com/CX_2,ok,2026-12-20,0,2026-12-20,1867,False
+exl,oracle,fa-ewjt-saasfaprod1.fa.ocs.oraclecloud.com/CX_2,ok,2026-12-20,0,2026-12-20,1861,False
 goldman-sachs,oracle,hdpc.fa.us2.oraclecloud.com/LateralHiring,ok,2026-12-20,0,2026-12-20,144,False
-hsbc,successfactors,apply.careers.hsbc.com,ok,2026-12-20,0,2026-12-20,210,False
+hsbc,successfactors,apply.careers.hsbc.com,ok,2026-12-20,0,2026-12-20,211,False
 invesco,workday,invesco.wd1/IVZ,error,2026-12-02,0,,,False
 jpmorgan-chase,oracle,jpmc.fa.oraclecloud.com/CX_1001,ok,2026-12-20,0,2026-12-20,254,False
 kotak-mahindra-bank,oracle,hcbt.fa.em2.oraclecloud.com/CX,ok,2026-12-20,0,2026-12-20,3000,False
@@ -13,10 +13,10 @@ lam-research,eightfold,lamresearch.eightfold.ai/lamresearch.com,ok,2026-12-20,0,
 morgan-stanley,eightfold,morganstanley.eightfold.ai/morganstanley.com,ok,2026-12-20,0,2026-12-20,78,False
 netapp,successfactors,jobs.netapp.com,ok,2026-12-20,0,2026-12-20,58,False
 nium,lever,nium,ok,2026-12-20,0,2026-12-20,40,False
-oracle,oracle,eeho.fa.us2.oraclecloud.com/jobsearch,error,2026-12-20,0,2026-12-19,483,False
-payoneer,greenhouse,payoneer,ok,2026-12-20,0,2026-12-20,97,False
+oracle,oracle,eeho.fa.us2.oraclecloud.com/jobsearch,ok,2026-12-20,0,2026-12-20,479,False
+payoneer,greenhouse,payoneer,ok,2026-12-20,0,2026-12-20,96,False
 qualcomm,eightfold,qualcomm.eightfold.ai/qualcomm.com,ok,2026-12-20,0,2026-12-20,590,False
 standard-chartered,successfactors,jobs.standardchartered.com,ok,2026-12-20,0,2026-12-20,229,False
 tide,greenhouse,tide,ok,2026-12-20,0,2026-12-20,90,False
 toast,greenhouse,toast,ok,2026-12-20,0,2026-12-20,306,False
-vodafone-vois,eightfold,vodafone.eightfold.ai/vodafone.com,ok,2026-12-20,0,2026-12-20,296,False
+vodafone-vois,eightfold,vodafone.eightfold.ai/vodafone.com,ok,2026-12-20,0,2026-12-20,295,False
