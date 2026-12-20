@@ -1,3 +1,6 @@
 # Boards rejected during discovery review: one `platform:token` per line.
 # They are never proposed again.
 ashby:bullpen-talent  # Bullpen Talent: staffing/recruiting firm placing contractors with US clients
+ashby:cursor          # Cursor: board removed, no open positions (2026-12-20)
+greenhouse:xai        # xAI: Greenhouse board gone, no supported ATS replacement (2026-12-20)
+greenhouse:abnormalsecurity  # Abnormal Security: moved to custom site abnormal.ai/careers (2026-12-20)
