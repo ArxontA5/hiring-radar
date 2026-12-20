@@ -200,7 +200,6 @@ companies:
 - { company: "Dash0", slug: "dash0", discovered_via: "job-board-aggregator@a72144a0e21d", boards: [{ platform: ashby, token: "dash0" }], tags: [discovered, remote] }  # india=0 blr=0 remote_open=3 total=6
 - { company: "Deepgram", slug: "deepgram", discovered_via: "job-board-aggregator@a72144a0e21d", boards: [{ platform: ashby, token: "deepgram" }], tags: [discovered, remote] }  # india=1 blr=0 remote_open=4 total=40
 - { company: "Flipper", slug: "flipper", discovered_via: "job-board-aggregator@a72144a0e21d", boards: [{ platform: ashby, token: "flipper" }], tags: [discovered, remote] }  # india=0 blr=0 remote_open=3 total=5
-- { company: "Gradient", slug: "gradient", discovered_via: "job-board-aggregator@a72144a0e21d", boards: [{ platform: ashby, token: "gradient" }], tags: [discovered, remote] }  # india=0 blr=0 remote_open=5 total=5
 - { company: "Hinge Health", slug: "hinge-health", discovered_via: "job-board-aggregator@a72144a0e21d", boards: [{ platform: ashby, token: "hinge-health" }], tags: [discovered] }  # india=6 blr=6 remote_open=0 total=83
 - { company: "Hirehangar", slug: "hirehangar", discovered_via: "job-board-aggregator@a72144a0e21d", boards: [{ platform: ashby, token: "hirehangar" }], tags: [discovered] }  # india=6 blr=0 remote_open=0 total=118
 - { company: "Holywater", slug: "holywater", discovered_via: "job-board-aggregator@a72144a0e21d", boards: [{ platform: ashby, token: "holywater" }], tags: [discovered, remote] }  # india=0 blr=0 remote_open=4 total=24
@@ -239,7 +238,6 @@ companies:
 - { company: "Sieve", slug: "sieve", discovered_via: "job-board-aggregator@10ae0e84f641", boards: [{ platform: ashby, token: "sieve" }], tags: [discovered] }  # india=3 blr=0 remote_open=1 total=17
 - { company: "SigNoz", slug: "signoz", discovered_via: "job-board-aggregator@10ae0e84f641", boards: [{ platform: ashby, token: "signoz" }], tags: [discovered] }  # india=14 blr=0 remote_open=0 total=15
 - { company: "Siteminder", slug: "siteminder", discovered_via: "job-board-aggregator@10ae0e84f641", boards: [{ platform: ashby, token: "siteminder" }], tags: [discovered] }  # india=8 blr=0 remote_open=0 total=37
-- { company: "Skelar", slug: "skelar", discovered_via: "job-board-aggregator@10ae0e84f641", boards: [{ platform: ashby, token: "skelar" }], tags: [discovered, remote] }  # india=0 blr=0 remote_open=12 total=128
 - { company: "Skyflow", slug: "skyflow", discovered_via: "job-board-aggregator@10ae0e84f641", boards: [{ platform: ashby, token: "skyflow" }], tags: [discovered] }  # india=6 blr=0 remote_open=0 total=17
 - { company: "Snowflake", slug: "snowflake", discovered_via: "job-board-aggregator@10ae0e84f641", boards: [{ platform: ashby, token: "snowflake" }], tags: [discovered] }  # india=12 blr=5 remote_open=0 total=380
 - { company: "Socure", slug: "socure", discovered_via: "job-board-aggregator@10ae0e84f641", boards: [{ platform: ashby, token: "socure" }], tags: [discovered] }  # india=3 blr=1 remote_open=0 total=80
@@ -303,7 +301,6 @@ companies:
 - { company: "DISCO", slug: "disco", discovered_via: "job-board-aggregator@10ae0e84f641", boards: [{ platform: greenhouse, token: "disco" }], tags: [discovered] }  # india=4 blr=0 remote_open=0 total=35
 - { company: "DoiT", slug: "doit", discovered_via: "job-board-aggregator@10ae0e84f641", boards: [{ platform: greenhouse, token: "doitintl" }], tags: [discovered, remote] }  # india=0 blr=0 remote_open=29 total=41
 - { company: "DoorDash India", slug: "doordash-india", discovered_via: "job-board-aggregator@10ae0e84f641", boards: [{ platform: greenhouse, token: "doordashindia" }], tags: [discovered] }  # india=13 blr=0 remote_open=0 total=13
-- { company: "DriveWealth", slug: "drivewealth", discovered_via: "job-board-aggregator@10ae0e84f641", boards: [{ platform: greenhouse, token: "drivewealth" }], tags: [discovered] }  # india=5 blr=0 remote_open=0 total=28
 - { company: "dunnhumby", slug: "dunnhumby", discovered_via: "job-board-aggregator@10ae0e84f641", boards: [{ platform: greenhouse, token: "dunnhumby" }], tags: [discovered] }  # india=10 blr=0 remote_open=0 total=54
 - { company: "Easyship", slug: "easyship", discovered_via: "job-board-aggregator@10ae0e84f641", boards: [{ platform: greenhouse, token: "easyship" }], tags: [discovered] }  # india=4 blr=4 remote_open=0 total=18
 - { company: "eClinical Solutions", slug: "eclinical-solutions", discovered_via: "job-board-aggregator@10ae0e84f641", boards: [{ platform: greenhouse, token: "eclinicalsolutions" }], tags: [discovered] }  # india=17 blr=17 remote_open=0 total=27

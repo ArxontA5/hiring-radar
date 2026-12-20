@@ -16,3 +16,6 @@ lever:jobgether       # Jobgether: job aggregator, not an employer
 lever:tsmg            # TSMG: gig/crowdsource data collection tasks, not regular jobs
 lever:weekdayworks    # Weekdayworks: recruiting platform sourcing for other companies
 lever:rws             # RWS: freelance/gig translation and AI auditing tasks
+ashby:gradient        # Gradient: board 404, removed (2026-12-20)
+ashby:skelar          # Skelar: board empty/dead, removed (2026-12-20)
+greenhouse:drivewealth  # DriveWealth: board 404, removed (2026-12-20)
