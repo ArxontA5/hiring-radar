@@ -1,4 +1,4 @@
-Automated discovery from [Riley-Dorrington/job-board-aggregator](https://github.com/Riley-Dorrington/job-board-aggregator) (`job-board-aggregator@0cad5369ca1a`).
+Automated discovery from [Riley-Dorrington/job-board-aggregator](https://github.com/Riley-Dorrington/job-board-aggregator) (`job-board-aggregator@ee994deb48b7`).
 
 Proposes **2** boards with at least 3 India postings or 3 remote postings open worldwide/APAC (tagged `remote`).
 
@@ -15,4 +15,4 @@ Review before merging:
 | Apollo.io | `greenhouse:apolloio` | 6 | 6 | 0 | 45 | `possible-duplicate` |
 | Balbix | `lever:balbix` | 10 | 1 | 0 | 11 |  |
 
-Run stats: `{"upstream": "job-board-aggregator@0cad5369ca1a", "checked_this_run": 0, "by_status": {}, "accepted_total": 547, "remaining_unchecked": {"greenhouse": 0, "lever": 0, "ashby": 0}, "proposed": 2}`
+Run stats: `{"upstream": "job-board-aggregator@ee994deb48b7", "checked_this_run": 0, "by_status": {}, "accepted_total": 547, "remaining_unchecked": {"greenhouse": 0, "lever": 0, "ashby": 0}, "proposed": 2}`
