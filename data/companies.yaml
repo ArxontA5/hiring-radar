@@ -614,3 +614,7 @@ companies:
 - { company: "Xsolla", slug: "xsolla", discovered_via: "job-board-aggregator@7b81dd24fb45", boards: [{ platform: lever, token: "xsolla" }], tags: [discovered] }  # india=3 blr=0 remote_open=0 total=186
 - { company: "Zeeco", slug: "zeeco", discovered_via: "job-board-aggregator@7b81dd24fb45", boards: [{ platform: lever, token: "zeeco" }], tags: [discovered] }  # india=14 blr=0 remote_open=0 total=113
 - { company: "Zimperium", slug: "zimperium", discovered_via: "job-board-aggregator@7b81dd24fb45", boards: [{ platform: lever, token: "zimperium" }], tags: [discovered] }  # india=9 blr=7 remote_open=0 total=20
+
+# --- Discovered: pending review (open board lists) ---
+- { company: "Apollo.io", slug: "apollo-io-greenhouse-apolloio", discovered_via: "job-board-aggregator@c8a1e38312fc", boards: [{ platform: greenhouse, token: "apolloio" }], tags: [discovered] }  # india=6 blr=6 remote_open=0 total=45 REVIEW: possible-duplicate
+- { company: "Balbix", slug: "balbix", discovered_via: "job-board-aggregator@c8a1e38312fc", boards: [{ platform: lever, token: "balbix" }], tags: [discovered] }  # india=10 blr=1 remote_open=0 total=11
