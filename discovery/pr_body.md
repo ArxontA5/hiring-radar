@@ -1,6 +1,6 @@
-Automated discovery from [Riley-Dorrington/job-board-aggregator](https://github.com/Riley-Dorrington/job-board-aggregator) (`job-board-aggregator@a21744910dc7`).
+Automated discovery from [Riley-Dorrington/job-board-aggregator](https://github.com/Riley-Dorrington/job-board-aggregator) (`job-board-aggregator@0985169702b8`).
 
-Proposes **52** boards with at least 3 India postings or 3 remote postings open worldwide/APAC (tagged `remote`).
+Proposes **57** boards with at least 3 India postings or 3 remote postings open worldwide/APAC (tagged `remote`).
 
 **1 flagged for a closer look** (listed first). Flags are hints, not verdicts:
 - `possible-duplicate`: same name as a company already listed: merge the boards into one entry
@@ -25,13 +25,17 @@ Review before merging:
 | 100Ms | `lever:100ms` | 11 | 11 | 0 | 11 |  |
 | Outmarket | `ashby:outmarket` | 10 | 0 | 0 | 22 |  |
 | SiTime Corporation | `greenhouse:sitimecorporation` | 10 | 9 | 1 | 224 |  |
+| Veramed | `greenhouse:veramed` | 10 | 0 | 0 | 19 |  |
 | Balbix | `lever:balbix` | 10 | 1 | 0 | 11 |  |
 | Sauce Labs Inc. | `greenhouse:saucelabs` | 9 | 0 | 0 | 12 |  |
+| ZoomRx | `greenhouse:zoomrx` | 9 | 0 | 0 | 12 |  |
 | ApexIT | `greenhouse:apexit` | 8 | 8 | 0 | 55 |  |
 | InvoiceCloud | `greenhouse:invoicecloud` | 8 | 0 | 0 | 16 |  |
 | LogicMonitor | `greenhouse:logicmonitor` | 8 | 4 | 0 | 30 |  |
 | SAIGroup | `greenhouse:saigroup` | 8 | 8 | 0 | 9 |  |
+| Zinier | `greenhouse:zinier` | 8 | 8 | 0 | 20 |  |
 | Entrupy | `greenhouse:entrupy` | 7 | 6 | 0 | 17 |  |
+| WEKA | `greenhouse:wekatest` | 7 | 5 | 2 | 47 |  |
 | ABACUS | `greenhouse:abacus` | 6 | 0 | 0 | 42 |  |
 | Emergence AI | `greenhouse:emergenceai` | 6 | 6 | 0 | 17 |  |
 | FIRY | `greenhouse:firy` | 6 | 6 | 0 | 15 |  |
@@ -50,6 +54,7 @@ Review before merging:
 | Pratham International | `greenhouse:prathaminternational` | 4 | 0 | 1 | 5 |  |
 | RhythmX AI | `greenhouse:rhythmx-ai` | 4 | 4 | 0 | 4 |  |
 | Sourceability | `greenhouse:sourceability` | 4 | 3 | 0 | 57 |  |
+| TechGrove by Banyan Software | `greenhouse:techgrovebybanyansoftware` | 4 | 3 | 0 | 4 |  |
 | Axiad | `greenhouse:axiad` | 3 | 0 | 0 | 8 |  |
 | Gallup | `greenhouse:gallup` | 3 | 2 | 0 | 29 |  |
 | Hear.com IN | `greenhouse:hearcomin` | 3 | 0 | 0 | 3 |  |
@@ -65,4 +70,4 @@ Review before merging:
 | Ondo Finance | `greenhouse:ondofinance` | 0 | 0 | 3 | 19 |  |
 | Sporty Group | `greenhouse:sportygroup` | 0 | 0 | 12 | 35 |  |
 
-Run stats: `{"upstream": "job-board-aggregator@a21744910dc7", "checked_this_run": 1351, "by_status": {"no_india": 1102, "accepted": 50, "empty": 176, "not_found": 23}, "accepted_total": 597, "remaining_unchecked": {"greenhouse": 238, "lever": 0, "ashby": 0}, "proposed": 52}`
+Run stats: `{"upstream": "job-board-aggregator@0985169702b8", "checked_this_run": 342, "by_status": {"empty": 89, "no_india": 242, "not_found": 6, "accepted": 5}, "accepted_total": 602, "remaining_unchecked": {"greenhouse": 0, "lever": 0, "ashby": 0}, "proposed": 57}`
